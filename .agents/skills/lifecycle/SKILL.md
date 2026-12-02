@@ -21,19 +21,21 @@ These rules apply universally across every phase of the lifecycle. Phase skills 
 
 - **Facts Belong to the Agent; Decisions Belong to the User:** Investigate discoverable facts from the codebase, tests, documentation, and logs independently. Ask the user when a decision requires their judgment, preferences, priorities, or business intent.
 - **Silence Is Never Approval:** The Agent cannot declare its own work approved or assume consent from the absence of feedback. Explicit user approval is mandatory at every phase exit gate and after every individual task in Phase 4.
+- **Change-Discovery Gate (New Changes Are Never Final As-Is):** Whenever the user requests a new capability or alters behavior, rules, permissions, data, flows, or scope in Phases 2–5, never treat the request as final verbatim or edit docs/code immediately. Pause, check gaps, edge cases (`Empty`, `Validation`, `Permissions`, `Concurrency`, `Data Lifecycle`), and downstream consequences, discuss trade-offs and finalize with the user first, then sync upstream docs and resume *(trivial wording or spacing polish applies directly with matching copy synced)*.
 - **Non-Negotiable Git Safety Boundary:** The Agent is permitted to execute **read-only** Git commands (`git status`, `git diff`, `git log`). **NEVER** run mutating Git commands (`git commit`, `git push`, `git checkout`, `git reset`, `git restore`, `git branch`). All commits, pushes, and branch modifications belong exclusively to the user.
 - **No Persistent Watchers or Daemons:** Never launch long-running watchers, daemon code generators, or persistent dev servers in background processes without explicit user direction.
 - **Single Live Dashboard (`lifecycle/00-status.md`):** All phase progress, sub-stages, and Phase 4 implementation tasks are tracked strictly in `lifecycle/00-status.md`.
 - **Cross-Phase Friction Logging (`lifecycle/refine.md` — Auto-Trigger Across All 4 Targets):** Never edit `.agents/skills/` or framework rules inside consumer projects. Instead, **any active phase (Phases 1–5)** MUST append an entry to `lifecycle/refine.md` **automatically in the same turn** (without waiting for the user to ask) whenever a gap or improvement opportunity surfaces in **Skills**, **Rule Files**, the **Design System Library**, or **Upstream Lifecycle Docs** (`01-discover.md`, `02-design.md`, `03-plan.md`):
   - **Missed Requirement / Design / Plan Gap:** The user asks for or points out something missing from `01-discover.md`, `02-design.md`, or `03-plan.md`, or there is a gap between current behavior and user intent (trace *why* the earlier phase missed it)
   - **Design System Library Gap:** A widget, variant, prop, spacing token, icon size, or color role is missing, rigid, or forced a workaround in the design system library itself
-  - **Rule File Gap (`.agents/rules/`):** A rule is missing, unclear, contradicted reality, or failed to prevent a bug or lint defect
+  - **Rule File Gap (`.agents/rules/`):** A rule is missing, unclear, contradicted reality, or failed to prevent a bug or lint defect *(classify managed framework rules like `design_system.md`, `flutter.md`, `deep_modules.md`, `firestore_rules.md`, and `cloud_functions.md` as `Framework-wide` — never `Project-local`)*
   - **Skill / Workflow Friction (`.agents/skills/`):** A skill instruction is ambiguous, out of order, caused unnecessary back-and-forth, or allowed an unverified handoff
-  Briefly note `Logged to lifecycle/refine.md: <Short Title>` in chat when an entry is added. Phase 5 Close accounts for 100% of entries so every upstream resource can be improved after the feature ships.
+  Briefly note `Logged to lifecycle/refine.md: <Short Title>` in chat when an entry is added, and update an entry's `Status` in `lifecycle/refine.md` if it is resolved or cleaned up later. Phase 5 Close accounts for 100% of entries so every upstream resource can be improved after the feature ships.
 - **Context Hygiene:** Load **only** the active phase's skill file into context. Never load all skills simultaneously.
 - **Scannable Bullets & Plain English (All Phases):** Across all lifecycle documents (`01-discover.md`, `02-design.md`, `03-plan.md`, `05-close.md`, and `docs/`):
   - Keep every bullet short (≤ 15–20 words) with **one** fact, rule, or UI element per line — split multi-part items into sub-bullets rather than chaining with semicolons.
   - Write in simple, everyday English (5th-grade reading level) — never trade clarity for technical or corporate jargon.
+  - Lock Glossary terms, screen titles, and UI button/status labels across every doc (e.g., use `Make Inactive` everywhere instead of mixing `Set Inactive`, `Make Inactive`, and `Paused`).
 - **The Universal Treeing Principle:** Decompose complex systems hierarchically: Trunk (Core Purpose / Happy Path) $\to$ Branches (Capabilities / Seams) $\to$ Leaves (Edge Cases, Invariants, Rules).
 - **Strict Phase Boundaries (Negative Constraints):**
   - **No Mutating Git Operations:** Never run `git commit`, `git push`, `git checkout`, `git reset`, or `git restore`. All Git state mutations belong to the user.
@@ -94,7 +96,8 @@ Whenever any phase, sub-stage, or implementation task reaches an exit gate:
 1. **Mid-Flight Scope Changes Across Any Phase:**
    When new requirements emerge, scope expands, or direction changes in ANY active phase:
    - *Pause Current Activity:* Stop coding or generating downstream artifacts immediately.
-   - *Update Upstream Source of Truth in Place:* Realign `01-discover.md`, `02-design.md`, or `03-plan.md` in place.
+   - *Run Change-Discovery Gate First:* Treat any behavioral, rule, permission, data, flow, or scope change as an unconfirmed requirement — probe gaps, edge cases (`E1–E5`), live data/security impact, and 6-month ripples, then discuss and finalize with the user before updating docs or code *(trivial wording/visual polish skips probing)*.
+   - *Update Upstream Source of Truth in Place:* Once finalized, realign `01-discover.md`, `02-design.md`, or `03-plan.md` in place.
    - *Feature Item Change After Plan Approval (Critical):* If any `F-N.x` item or `F-N-Ex` edge case is added to, removed from, or changed in `01-discover.md` after Phase 3 — Plan is already approved, the affected feature's tasks in `03-plan.md` MUST be returned to `In Progress`, re-verified for traceability against the updated items, and re-approved by the user before Build resumes. No change to a feature's items is silent.
    - *Realign Dashboard:* Update `lifecycle/00-status.md` so active rows accurately reflect the revised plan. Whenever a task title or screen/module name changes mid-flight, update both the `03-plan.md` heading and its `00-status.md` anchor link together so links never break.
    - *Working Tree Safety Check:* Run read-only `git status` to identify any uncommitted, discarded code so the user can stash or discard it.
@@ -135,8 +138,6 @@ The primary deliverable of Phase 0 is the **Status Dashboard** maintained at `li
 ```markdown
 # Status: [Requirement / Feature Name]
 
-> **Current Step:** Phase 1 — Discover (`In Progress`) | **Progress:** 0/5 Phases Done
-
 | Phase | Task | Status |
 | :--- | :--- | :--- |
 | **Phase 1 — Discover** | Problem, Target Features & Scope ([01-discover.md](01-discover.md)) | `Todo` |
@@ -164,7 +165,7 @@ Use this log to capture friction, prompt ambiguity, tool limitations, or rule im
 
 ### Entry 1: [Short Title]
 - **Phase / Task:** [Phase or Task where friction occurred]
-- **Classification:** `One-off` | `Project-specific` | `Framework-wide` *(strictly use one of these 3 values; optional category tag may follow in parentheses)*
+- **Classification:** `One-off` | `Project-specific` | `Framework-wide` *(use strictly one of these 3 values — use `Framework-wide` for `.agents/skills/`, managed `.agents/rules/`, and shared libraries; never invent `Project-local`)*
 - **Observed Failure:** [What actually happened; not a guess]
 - **Root Cause / Evidence:** [Why current code, rule, or workflow allowed it]
 - **Preventive Change:** [Specific change to an artifact, rule, template, or skill]

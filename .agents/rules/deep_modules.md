@@ -7,16 +7,12 @@
 ---
 
 ## 1. Public Boundary Contract Law (`<module>_contract`)
-Every module MUST expose a single, explicit public contract file—named `<module>_contract` identically across both platforms—that serves as the sole gateway for external callers:
-- **Unified Cross-Platform Contract File:**
-  - **Frontend (Flutter):** `modules/<module>/<module>_contract.dart`
-  - **Backend (Cloud Functions):** `modules/<module>/<module>_contract.ts`
-- **Frontend (Flutter):** External features and modules MUST consume only `modules/<module>/<module>_contract.dart`:
-  - `<module>_contract.dart` serves as the single public gateway, directly exposing public Riverpod state providers, navigation routes, and repository contracts. A separate `<module>_providers.dart` file is ELIMINATED because `<module>_contract.dart` handles this exact purpose.
-  - Directly importing private feature files, internal controllers (`features/<feature>/<feature>_controller.dart`), internal presentation widgets, or private use cases across module boundaries is STRICTLY PROHIBITED.
-- **Backend (Cloud Functions / Microservices):** External modules and entrypoints MUST consume only `modules/<module>/<module>_contract.ts`:
-  - `<module>_contract.ts` serves as the single public gateway, directly exposing public repository contracts, callable command interfaces, public schemas/types, and public domain services (re-exported by `index.ts` if needed).
-  - Directly importing from another module's internal directories (`src/internal/`, `src/helpers/`, `src/adapters/`, `use_cases/`) is STRICTLY PROHIBITED.
+Every module MUST expose a single, explicit, **self-contained** public contract file—named `<module>_contract` (`<module>_contract.dart` in Flutter, `<module>_contract.ts` in Cloud Functions, or the module's public interface file in other stacks)—that serves as the sole gateway for external callers:
+- **Self-Sufficient Abstract Interfaces (Not Blind Barrel Re-Exports):** `<module>_contract` MUST declare explicit abstract interfaces, typed request/response shapes, read/intent providers, and concise 1-line doc comments (capabilities, inputs, return/failure types, invariants) so callers and AI agents understand how to consume the module **without opening its internal files**.
+- **Hide Implementation Plumbing:** Re-exporting concrete repositories (`Firebase*Repository`), internal UI screens/layouts, raw `<module>_constants`, internal cache mutators (e.g. `upsertLocal`, `unlinkCategoryLocal`), or private use cases from `<module>_contract` is STRICTLY PROHIBITED.
+- **Contract-First Context Law (Token Hygiene):** When reading or integrating with a sibling module, AI agents MUST read **only** `<module>_contract` (and `docs/modules/<module>/`) first—never load internal repositories, use cases, controllers, or widgets of another module unless modifying that module's own internals.
+- **Frontend (Flutter):** External features and modules MUST consume only `modules/<module>/<module>_contract.dart` (replaces separate `<module>_providers.dart`). Directly importing `features/`, internal controllers, or internal `use_cases/` across module boundaries is STRICTLY PROHIBITED.
+- **Backend (Cloud Functions / Microservices):** External modules MUST consume only `modules/<module>/<module>_contract.ts` (or `index.ts` re-exporting it). Deep imports into `src/internal/`, `src/helpers/`, `src/adapters/`, or `use_cases/` are STRICTLY PROHIBITED.
 
 ---
 
@@ -30,15 +26,16 @@ A module strictly owns its database collections, tables, and documents.
 
 ## 3. Anti-Shallow Pass-Through Invariant
 A module or class MUST provide substantial internal capability behind its interface. Shallow wrappers that merely pass calls through are banned.
-- **No Pass-Through Wrappers:** If a class, helper, provider, or function does nothing except forward parameters to an underlying method without transforming state, enforcing business invariants, or handling errors, creating that wrapper file is STRICTLY PROHIBITED. Call the underlying service or repository directly.
-- **No Layer-Cake Fragmentation:** Avoid splitting a simple vertical capability across 5 boilerplate files (`controller -> service -> manager -> adapter -> repository`) where each layer only forwards calls. Implement the capability cleanly within the vertical domain owner.
+- **No Pass-Through Wrappers or Micro-Use-Cases:** If a class, `use_case`, helper, provider, or function does nothing beyond a trivial guard/role check and forwarding parameters to an underlying repository method without multi-step orchestration, state transformation, or rollback, creating that extra wrapper file is STRICTLY PROHIBITED. Consolidate simple single-step CRUD, status toggles, and soft deletes inside the deep module/repository behind `<module>_contract`.
+- **No Layer-Cake Fragmentation:** Avoid splitting a simple vertical capability across 5 boilerplate files (`controller -> service -> manager -> adapter -> repository`) where each layer only forwards calls. Reserve separate `use_cases/` files strictly for genuine multi-step workflows (e.g. file upload + persistence write + rollback cleanup).
 
 ---
 
-## 4. Intent-Driven Interfaces Over Step-by-Step Plumbing
+## 4. Intent-Driven Interfaces & Boundary Testing
 Interfaces MUST expose high-level business *intents*, hiding multi-step procedural coordination deep inside the module.
 - **Single Intent Dispatch:** An interface should accept what the user or system wants to achieve (e.g. `checkout({ cartId, paymentMethodId })`), rather than forcing callers to orchestrate sequential procedural steps (`validateCart()`, `reserveStock()`, `calculateTax()`, `executePayment()`, `clearCart()`).
 - **Deep Failure Handling:** Validation, concurrency guards, atomic locks, rollback policies, and error recovery MUST be encapsulated deep inside the module—never leaked to the caller.
+- **Test at the Deep Boundary:** Prefer behavioral tests exercising `<module>_contract` / abstract module interfaces (with fake boundary doubles) over brittle mock-heavy unit tests wired to shallow internal layers.
 
 ---
 

@@ -15,7 +15,7 @@ Implement `lifecycle/03-plan.md` strictly **one task at a time**. Stop for expli
 
 ## 2. Core Rules
 
-- **Strict Single-Task Scope (No Batching, No Silent Divergence):** Implement only the approved changes (`C1`, `C2`...) and target files of the active task. Never touch files for later tasks while the current task awaits review. If a flaw or unexpected seam surfaces mid-build, halt and follow the In-Flight Plan Amendment Protocol.
+- **Strict Single-Task Scope (No Batching, No Silent Divergence):** Implement only the approved changes (`C1`, `C2`...) and target files of the active task. Never touch files for later tasks while the current task awaits review. If a flaw or unexpected seam surfaces mid-build, halt and follow the In-Flight Plan Amendment Protocol; if the user requests a new behavioral/scope change, run the Change-Discovery Gate (`lifecycle` §3.4) before amending docs or coding.
 - **System Ownership (No Speculative Forks):** When uncovering an architectural gap mid-build, never ask open-ended *"Should we do A or B?"* questions. Internally evaluate trade-offs and present **one concrete, settled proposal** with rationale via the In-Flight Plan Amendment Protocol.
 - **Re-Anchor & Inspect Before Editing:** Re-read the active task in `lifecycle/03-plan.md`, read target files in full (not snippets), and `grep` immediate callers/routes before writing code. Never rely on conversational memory across multi-task sessions.
 - **Actionable Rule Verification Is Mandatory:** Read and verify **every `- Verify <exact condition> (<file> — <Section>)` bullet** under `Agent Verification` before coding and again before handoff. Never treat rules as optional hints.
@@ -31,7 +31,7 @@ Implement `lifecycle/03-plan.md` strictly **one task at a time**. Stop for expli
 ### 3.1 Step 1 — Re-Anchor, Inspect & Pre-Flight Check
 
 1. **Re-Anchor to Active Task:** Read `lifecycle/00-status.md` and `lifecycle/03-plan.md`. Identify the active `In Progress` (or next `Todo`) task and re-read its **Blast Radius**, **Changes** (`C1`, `C2`...), **Seam Note** (if any), **Agent Verification** (`- Verify ...` lines + commands), and **User Verification**.
-2. **Inspect Callers & Baseline:** Read target files in full, `grep` callers/routes/models to protect existing contracts, and run read-only `git status` (plus baseline tests if pre-existing failures are suspected).
+2. **Inspect Callers & Baseline:** Read sibling modules **only via `<module>_contract`** first (`deep_modules.md` §1); read target files in full only inside the module being modified, `grep` immediate callers/routes to protect contracts, and run read-only `git status` (plus baseline tests if pre-existing failures are suspected).
 3. **Pre-Flight Failure-Mode Check (Complex UI, State Sync, or Dual-Engine Tasks):**
    Before writing code on interactive UI, state synchronization, or multi-engine tasks, briefly verify five predictable failure modes where applicable:
    - *Focus & Modal Lifecycle:* What happens to input focus and selection when a dialog/drawer opens, closes, or triggers a parent rebuild?
@@ -61,7 +61,8 @@ Implement `lifecycle/03-plan.md` strictly **one task at a time**. Stop for expli
    Run read-only `git diff` and **actively scan/search** the added lines for:
    - **Hygiene:** Accidental whitespace edits to untouched code, leftover `console.log`/`print`/`debugger`, unused imports, or temporary mocks.
    - **Design System Tokens (`.agents/rules/design_system.md`):** Raw numeric `EdgeInsets`, `SizedBox(width/height: <number>)`, `Icon(size: <number>)`, custom `TextStyle(...)`, raw `Color(0x...)`/`Colors.*`, or `.withValues(alpha:)`/`.withOpacity()`. If a token or widget is missing, **ask the user first**.
-   - **Prohibited Primitives & Canonical Chrome:** Framework primitives linters miss — raw dialogs (`showDialog`, `AlertDialog`), raw navigation (`Navigator.of(context)`), raw buttons (`TextButton`, `ElevatedButton`, `FilledButton`), raw loading/empty/error widgets (`CircularProgressIndicator`, ad-hoc error/empty `Column`s), banned widget base classes (`StatefulWidget`, standalone `HookWidget`), bespoke scaffold top bars or inline body drawers, and action buttons placed inside dialog `content` instead of the canonical dialog `actions` slot.
+   - **Prohibited Primitives & Canonical Chrome:** Framework primitives linters miss — raw dialogs (`showDialog`, `AlertDialog`), raw navigation (`Navigator.of(context)`), raw buttons (`TextButton`, `ElevatedButton`, `FilledButton`), deprecated dropdowns (`DropdownButton`, `DropdownButtonFormField`, `DropdownButtonHideUnderline` — use `DropdownMenu<T>`), raw loading/empty/error widgets (`CircularProgressIndicator`, ad-hoc error/empty `Column`s), banned widget base classes (`StatefulWidget`, standalone `HookWidget`), bespoke scaffold top bars or inline body drawers, and action buttons placed inside dialog `content` instead of the canonical dialog `actions` slot.
+   - **Deep Module & Contract Hygiene (`.agents/rules/deep_modules.md`):** Confirm `<module>_contract` exposes abstract interfaces, typed contracts, and docstrings without leaking concrete `Firebase*Repository` classes, raw `<module>_constants`, internal screens, or cache mutators (`upsertLocal`), and zero thin pass-through `use_case` wrappers were added.
    - **Centralized Constants:** Zero raw string literals in DB query filters or transport payloads — consume canonical `<module>_constants`.
    - **Plain-Language Copy (5th-Grade Standard):** Zero developer or corporate jargon in titles, buttons, hints, toasts, or errors.
 3. **Halt for Human Review (Strictly Serial Gate):**
@@ -84,7 +85,7 @@ Before requesting user review, verify:
 ### Gate Outcomes
 
 - **Approved:** Mark active task `Done` in `lifecycle/00-status.md`. Advance to the next `Todo` task, or load `lifecycle-close` if all Phase 4 tasks are `Done`.
-- **Changes Requested:** Set active task `In Progress`, apply fixes, re-run verification + diff scrub, and re-present.
+- **Changes Requested:** Set active task `In Progress`. For trivial wording/visual polish, apply fixes and sync copy. For any behavioral, rule, permission, data, flow, or scope change, pause and run the Change-Discovery Gate (check gaps, edge cases, and consequences and finalize with the user first), then sync `01-discover.md`, `02-design.md`, and `03-plan.md` before re-implementing, re-verifying, and re-presenting.
 - **Blocked:** Mark `Blocked` and resolve via In-Flight Plan Amendment Protocol before proceeding.
 
 ---

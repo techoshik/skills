@@ -18,12 +18,12 @@ Phase 2 runs in two sequential stages with explicit human gates:
 ## 2. Core Rules
 
 - **1:1 `F-N` Correlation With Discover:** Every `### F-N — [Screen/Flow Name]` in `lifecycle/01-discover.md` maps 1:1 to a prototype entry in `## 1. UI Prototypes` and a workflow diagram in `## 2. Workflows` using the exact same `F-N` heading.
-- **Pause on Exploratory or Structural Questions:** Never treat a user's exploratory question (e.g. *"Do you think this should be two separate stages?"*) as implicit phase approval. Pause progression, unpack each proposed stage or mode, sync back to `01-discover.md`, and obtain explicit alignment before advancing.
-- **Zero Dead-Ends & Scannable Diagrams:** Every error, validation, or timeout branch must loop back to a recovery action or safe exit. Keep each Mermaid diagram focused on one `F-N` screen/flow (~12–18 nodes max; split sub-flows if larger) and let the diagram speak for itself (no repetitive `Trunk / Branches / Leaves` prose preambles).
-- **Mandatory 3 Distinct Variants Per UI `F-N` Feature (No Shortcuts):** For **every** UI `F-N` feature in `01-discover.md`, create a dedicated `lifecycle/prototype/<f-n-slug>/` folder containing **3 structurally distinct variants** (`option-a.html`, `option-b.html`, `option-c.html` — cosmetic/color-only tweaks do not count) so the user can pick one or mix and merge parts. Never skip any UI `F-N` feature, and never cram multiple `F-N` features into a single prototype file.
-- **Zero-Build & Design-System First:** Always read `.agents/rules/design_system.md` (where colors, typography, spacing, radii, and canonical components are defined) *before* writing any prototype HTML; only default to a clean neutral light theme if no design system file exists. Prototypes must open directly in any browser with zero build tools, include a sticky state-switcher bar (`Default`, `Empty`, `Loading`, `Error`, `Edge`), and never use native `window.alert`/`confirm`/`prompt`.
-- **Semantic UI Labels (Anti-Translation Guardrail):** Label prototype sections conceptually (`App Bar`, `End Drawer`, `Modal Dialog`, `Empty / Loading / Error View`) rather than obsessing over custom CSS, so Phase 4 Build maps 1:1 to canonical design system components instead of translating raw HTML divs.
-- **Design Validates; Discover Owns Decisions (`01-discover.md`):** Never record new requirements or decisions only in `02-design.md`. Push every discovered gap upstream immediately: missing feature item → `### F-N` (`F-N.x`), new trade-off decision → `## 4` (`DEC-N`), new open question → `## 6` (`**Open Questions (ASM-N):**`). If Plan was already approved, follow Mid-Flight Scope Realignment in `lifecycle`.
+- **Pause on New Changes or Exploratory Questions (Change-Discovery Gate):** Never treat a user's exploratory question or new behavioral/scope change as implicit approval or a complete spec. Pause progression, check gaps, edge cases, and UX/data consequences, discuss and finalize with the user first, and sync `01-discover.md` before updating designs or advancing *(trivial copy/visual polish applies directly)*.
+- **Zero Dead-Ends & Scannable Sub-Flow Diagrams:** Every error, validation, timeout, empty-state, and role-gated branch must lead to a clear recovery action, next step, or explicit read-only end (zero hanging leaf nodes). Keep each Mermaid diagram focused on one user journey (~12–18 nodes max) using `[Verb + Noun]` action boxes and `{Short Question?}` diamonds — split multi-journey `F-N` flows cleanly (e.g. `F2a — Browse & Delete`, `F2b — Add / Edit Form`) instead of cramming crossing arrows into one web. Use exact UI labels/terms from `01-discover.md` and skip repetitive `Trunk / Branches / Leaves` prose preambles.
+- **Mandatory 3 Distinct Variants Per UI `F-N` Feature (No Shortcuts):** For **every** UI `F-N` feature in `01-discover.md`, create a dedicated `lifecycle/prototype/<f-n-slug>/` folder containing **3 structurally distinct variants** (`option-a.html`, `option-b.html`, `option-c.html` — cosmetic/color-only tweaks do not count) so the user can pick one or mix and merge parts. If an `F-N` flow covers multiple entities (e.g. Service and Category detail), include an entity switcher inside its variants so none go unprototyped. Never skip any UI `F-N` feature, and never cram multiple `F-N` features into a single prototype file.
+- **Zero-Build, Inter-Option Navigation & Design-System Parity:** Always read `.agents/rules/design_system.md` *before* writing prototype HTML; default to a clean neutral light theme only if none exists. Prototypes must run with zero build tools, include a sticky top bar with `← Hub`, direct **`Option A | Option B | Option C` switcher links** (highlighting active), and state-switcher buttons (`Default`, `Empty`, `Loading`, `Error`, `Edge / Roles`), and never use native `window.alert`/`confirm`/`prompt`. Verify every widget and variant needed (e.g. `ThanksPillSelector`, `DropdownMenu<T>`, destructive button colors, responsive side panel) exists in `.agents/rules/design_system.md` §5 — flag any missing variant at Gate 2.2 and log it to `lifecycle/refine.md` instead of waiting until Phase 4.
+- **Semantic UI Labels & Clean Copy:** Annotate prototype controls with canonical widget names from `.agents/rules/design_system.md` (`App Bar`, `Side Panel / End Drawer`, `Modal Dialog`, `ThanksPillSelector`, `DropdownMenu<T>`, `Empty / Loading / Error View`) so Phase 4 maps 1:1 without guessing. Use 5th-grade English, show required CTAs in `Empty` states (per `F-N-E1`), and keep developer spec notes (e.g. *"Scales to 20+ items"*) out of UI labels.
+- **Design Validates; Discover Owns Decisions (`01-discover.md`):** Never record new requirements or decisions only in `02-design.md`. Push every discovered gap upstream immediately: missing feature item → `### F-N` (`F-N.x`), new trade-off decision → `## 4` (`DEC-N`), new open question → `## 6` (`**Open Questions (ASM-N):**`). Keep `02-design.md` (`§2` workflows) and `02-prototype.html` synced whenever options are mixed or modified. If Plan was already approved, follow Mid-Flight Scope Realignment in `lifecycle`.
 - **Strict Phase Boundaries & Friction Logging:** No production code, no database schemas/API specs, and no task breakdowns (Phases 3–4). Immediately append any Mermaid limitation, prototyping constraint, or skill friction to `lifecycle/refine.md`.
 
 ---
@@ -39,7 +39,7 @@ flowchart LR
 
 ### 3.1 Stage 2.1 — Flow Design
 
-1. **Read Discover & Trace Seams:** Read `lifecycle/01-discover.md` (`F-N` headings, `F-N.x` items, `F-N-E1..E5` edge cases) and trace intersecting routes/callers via read-only `grep`.
+1. **Read Discover & Trace Seams:** Read `lifecycle/01-discover.md` (`F-N` headings, `F-N.x` items, `F-N-E1..E5` edge cases) and trace sibling module boundaries via their `<module>_contract` files first (opening internal files only for modules being modified).
 2. **Model One Focused Mermaid Diagram Per `F-N` (`## 2. Workflows`):**
    - Cover happy path, decision branches, and error recovery loops (Zero Dead-Ends).
    - For modifications to existing flows, include a concise before/after delta table or side-by-side diff.
@@ -68,17 +68,18 @@ flowchart LR
        └── <f2-slug>/              # e.g. user-detail/ (option-a.html, option-b.html, option-c.html)
    ```
 2. **Build Self-Contained Prototype Files (3 Variants Per UI `F-N`):**
-   - **Read `.agents/rules/design_system.md` first** (mandatory if present) so every color, spacing token, radius, icon size, and component pattern matches the design system.
+   - **Read `.agents/rules/design_system.md` first** (mandatory if present) so every color, spacing token, radius, icon size, and canonical widget/variant matches the design system; flag any missing widget or variant (e.g. error button color, side-panel dialog) in `lifecycle/refine.md` immediately.
    - Include inline `<style>` and vanilla JS (Tailwind CDN optional; zero build steps).
-   - Add a sticky top state-switcher bar (`Default`, `Empty`, `Loading`, `Error`, `Edge / Permissions`) and real HTML modals/toasts (never `window.alert` / `window.confirm`).
-   - For multi-step async flows (emails, OTPs, magic links), include a collapsible simulated drawer to inspect payloads.
-   - Annotate major regions with semantic comments (`<!-- App Bar -->`, `<!-- End Drawer -->`, `<!-- Modal Dialog -->`) and use plain 5th-grade English copy throughout.
+   - Add a sticky top bar containing `← Hub`, direct **Option A | Option B | Option C switcher links/buttons** (highlighting the active variant), state-switcher buttons (`Default`, `Empty`, `Loading`, `Error`, `Edge / Roles`), and real HTML modals/toasts (never `window.alert` / `window.confirm`).
+   - Cover every entity inside multi-entity `F-N` flows (e.g. a Service/Category toggle in Detail views), render required CTAs in `Empty` states per `F-N-E1`, and include a collapsible payload drawer for multi-step async flows (OTPs, emails).
+   - Annotate major regions and controls with canonical widget comments (`<!-- App Bar -->`, `<!-- ThanksPillSelector -->`, `<!-- DropdownMenu -->`, `<!-- Side Panel -->`, `<!-- Modal Dialog -->`) and use plain 5th-grade English copy with zero developer spec hints.
 3. **Assemble Prototype Hub (`lifecycle/02-prototype.html`):**
-   - List every `F-N` screen with launch links to its variant(s) and a short **"Needs Decision"** note highlighting key trade-offs (noting parts can be mixed and merged).
+   - List every `F-N` screen with launch links to its 3 variants and a short **"Needs Decision"** note highlighting key trade-offs (noting parts can be mixed and merged).
 4. **Two-Way Reconciliation Audit (Prototype ↔ Discover):**
    - Verify every control, input, and state in the finalized prototype maps to an `F-N.x` item in `01-discover.md` and vice versa. Resolve any mismatch with the user (pushing confirmed additions back to `01-discover.md`) before requesting Phase 2 exit approval.
-5. **Record Selection in `02-design.md`:**
-   - At Gate 2.2 (`In Review`), list each `F-N` screen under `## 1. UI Prototypes` as `Pending Selection`. After user selection, update each line with the chosen option (or mix-and-merge summary) and a 1-sentence reason for rejecting the other option(s).
+5. **Record Selection & Sync Mix-and-Match Tweaks in `02-design.md`:**
+   - At Gate 2.2 (`In Review`), list each `F-N` screen under `## 1. UI Prototypes` as `Pending Selection`.
+   - After user selection, format each entry concisely with **Selected** (chosen option + mix-and-merge tweaks) and **Why Rejected** (≤ 20 words — avoid 60-word run-on lines), and immediately sync any mixed/modified behavior into the matching `## 2. Workflows` Mermaid diagram, `02-prototype.html` summary, and `01-discover.md`.
 
 ---
 
@@ -88,9 +89,9 @@ flowchart LR
 
 Before requesting Phase 2 exit approval, verify:
 - **1:1 `F-N` Traceability:** Every `F-N` from `01-discover.md` has a matching workflow in `02-design.md` and (if UI) a prototype link in `02-prototype.html`.
-- **Zero Dead-Ends & Clean Mermaid:** Every error/validation path recovers cleanly; all diagrams use valid syntax and stay focused (~12–18 nodes).
-- **Prototypes Complete (or Marked N/A):** Every UI `F-N` feature has its own `prototype/<f-n-slug>/` folder with 3 distinct zero-build variants (`option-a/b/c.html`) styled from `.agents/rules/design_system.md` (if present), with state-switcher bars, HTML modals, semantic region comments, and plain-English copy (pure backend tasks marked `Skipped (N/A)`).
-- **Two-Way Reconciliation Clean:** Zero unresolved mismatches between `01-discover.md`, `02-design.md`, and prototypes; all new requirements or decisions synced upstream to `01-discover.md`.
+- **Zero Dead-Ends & Clean Mermaid:** Every error, validation, empty-state, and role branch routes cleanly (no hanging leaf nodes); all diagrams use valid syntax, stay focused (~12–18 nodes), and reflect any mixed/modified selections.
+- **Prototypes Complete, Navigable & Design-System Aligned:** Every UI `F-N` feature has `prototype/<f-n-slug>/option-{a,b,c}.html` styled from `.agents/rules/design_system.md` with sticky `← Hub` + `Option A | B | C` switcher buttons + state-switcher bar, multi-entity states covered, required `Empty` CTAs, canonical widget comments (`ThanksPillSelector`, `DropdownMenu`, etc.), plain 5th-grade copy (zero dev hints), and any missing widget/variant logged to `lifecycle/refine.md`.
+- **Two-Way Reconciliation Clean:** Zero unresolved mismatches between `01-discover.md`, `02-design.md` (`§1` & `§2`), `02-prototype.html`, and prototypes; all new requirements or decisions synced upstream to `01-discover.md`.
 
 ### Requesting User Approval (Phase 0 Protocol)
 
@@ -108,7 +109,9 @@ Before requesting Phase 2 exit approval, verify:
 ## 1. UI Prototypes
 
 - **Prototype Hub:** [02-prototype.html](02-prototype.html) *(or `Skipped — N/A for Non-UI`)*
-- **F1 — [Screen 1 Name]:** `Pending Selection` *(after Gate 2.2: `[Option B](prototype/<slug>/option-b.html)` — 1-sentence reason why others were rejected)*
+- **F1 — [Screen 1 Name]:** `Pending Selection` *(after Gate 2.2, replace with compact bullets below)*
+  - **Selected:** [Option B](prototype/<slug>/option-b.html) *(plus any mix-and-merge tweaks)*
+  - **Why Rejected Others:** [≤ 20 words on why Option A/C were rejected]
 - **F2 — [Screen 2 Name]:** `Pending Selection`
 
 ## 2. Workflows

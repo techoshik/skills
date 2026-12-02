@@ -53,7 +53,7 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
   - `ref.watch`: Unconditionally at top of `build()`. NEVER inside branches, loops, or callbacks.
   - `ref.read`: Inside callbacks (`onPressed`) or controller event handlers. NEVER inside `build()`.
 - **Single Intent Dispatch:** One user action -> one controller notifier call. Widgets MUST NOT coordinate multiple calls, derive workflow decisions, or import from `use_cases/`.
-- **No Pass-Through Providers:** Do not create thin wrapper providers that only forward repository calls.
+- **No Pass-Through Providers & Hidden Cache Mutators:** Do not create thin wrapper providers that only forward repository calls. Keep internal cache mutators (e.g. `upsertLocal`, `removeLocal`) private to the owning module — expose only clean read/intent contracts in `<module>_contract.dart`.
 - **Scoped Listeners (`ref.listen`):** Trigger one-time side effects (loaders, toasts, post-mutation navigation) reactively via `ref.listen` in `build()` observing the controller's `AsyncValue<void>?` operation field using `next?.whenOrNull(...)`. Never imperatively `await` a controller mutation and inspect a boolean return value inside widget callbacks to drive UI feedback.
 
 ## 6. Transport, Persistence & Fail-Closed Parsing
@@ -74,7 +74,7 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
 - **`core/`**: Universal infrastructure: `routing/`, `navigation/`, `errors/`, `validators/`, `utils/` (pure, stateless cross-module helpers), `adapters/` (single canonical home for third-party SDK/API wrappers so any module can reuse them without migration; no shallow pass-through wrappers per `deep_modules.md`), `widgets/`. No module-specific business logic.
 - **`modules/<module>/`**: Module-driven feature sets:
   - `models/`: Freezed entities, enums, DTOs, request/response contracts.
-  - `use_cases/`: Business logic returning `Either<PlatformFailure, T>`. Widgets never import here.
+  - `use_cases/`: Optional complex multi-step orchestration (e.g. upload + DB write + rollback) returning `Either<PlatformFailure, T>`. Never create pass-through `use_case` files for simple 1-call CRUD, toggles, or soft deletes (`deep_modules.md` §3); widgets never import here.
   - `services/`: Optional pure domain engines (resolvers, compilers, calculators) with descriptive, single-purpose names — never a catch-all `<module>_service.dart`.
   - `features/<feature>/`: `<feature>_page.dart` / `<feature>_view.dart`, `<feature>_state.dart`, private child widgets (Tier 1).
   - `widgets/`: Module-shared widgets and self-contained sections (Tier 3).
@@ -82,4 +82,4 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
   - `<module>_repository.dart`: Data persistence contracts and Firestore implementations.
   - `<module>_validator.dart`: Pure module validation, eligibility filtering, and business rules.
   - `<module>_constants.dart`: Dedicated module constants container for collection paths, field names, and runtime status/query constants. All queries and lookups MUST consume constants from this file—never raw string literals.
-  - `<module>_contract.dart`: Mandatory public module boundary contract serving as the sole gateway for external callers (exposing public Riverpod providers, navigation contracts, and repository interfaces; replaces `<module>_providers.dart`).
+  - `<module>_contract.dart`: Mandatory self-contained public boundary exposing abstract interfaces, typed contracts, public Riverpod read/intent providers, navigation contracts, and public models with concise docstrings (replaces `<module>_providers.dart`). Never re-export concrete `Firebase*Repository` classes, `<module>_constants`, internal screens, or internal cache mutators.

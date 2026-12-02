@@ -80,7 +80,7 @@ Consume through `final spacing = ThanksTheme.of(context).spacing;` (or `ThanksSp
 | :--- | :--- | :--- |
 | **Page & Layout** | `ThanksScaffold`, `ThanksSection`, `ThanksGrid`, `ThanksGridItem` | `ThanksFilterDisplayMode` for responsive filters |
 | **Cards** | `ThanksCard`, `ThanksDisclosureCard` | `ThanksCardVariant`, `ThanksCardSpacing` (`medium` for main cards, small for nested), `ThanksCardHeaderPosition` |
-| **Buttons & Selectors** | `ThanksButton`, `ThanksPopupMenuButton`, `ThanksPillSelector`, `ThanksDateRangePicker`, `ThanksDateRangePickerButton` | `ThanksButtonVariant` (`text`, `filled`, `outlined`), `ThanksButtonColor` (`primary`, `secondary`, `tertiary`); bind `isLoading` to async state |
+| **Buttons & Selectors** | `ThanksButton`, `ThanksPopupMenuButton`, `ThanksPillSelector`, `DropdownMenu<T>`, `ThanksDateRangePicker`, `ThanksDateRangePickerButton` | `ThanksButtonVariant` (`text`, `filled`, `outlined`), `ThanksButtonColor` (`primary`, `secondary`, `tertiary`), `DropdownMenu<T>` for all dropdowns; bind `isLoading` to async state |
 | **Dialogs & Toasts** | `ThanksDialog`, `ThanksToast` | `ThanksDialogAction` + `ThanksDialogActionStyle` (`text`, `outlined`, `filled`); `ThanksToastType` (`success`, `error`, `info`) |
 | **States & Feedback** | `ThanksMessageView`, `ThanksSliverLoading`, `ThanksSliverEmptyState` | Use `ThanksMessageView.loading(...)` and `.error(...)` with retry |
 | **Display & Forms** | `ThanksStatusBadge`, `ThanksImageView`, `ThanksInputLabel` | `ThanksBadgeTone`, `ThanksBadgeSize`, `ThanksImageShape` |
@@ -96,7 +96,7 @@ Consume through `final spacing = ThanksTheme.of(context).spacing;` (or `ThanksSp
 - **`ThanksMessageView`:**
   - Use `ThanksMessageView.loading(...)`, `ThanksMessageView.error(...)`, and `ThanksMessageView(...)` for **all** loading, error, and empty states — including inside inline cards, drawers, and modal pickers, not only full-screen scaffolds.
 
-**Prohibited UI APIs:** `showDialog`, `AlertDialog`, `ScaffoldMessenger`, `SnackBar`, `CircularProgressIndicator`, ad-hoc error/empty `Column` widgets, and raw `ElevatedButton`/`FilledButton`/`TextButton`/`Card` where a `Thanks*` widget exists.
+**Prohibited UI APIs:** `showDialog`, `AlertDialog`, `ScaffoldMessenger`, `SnackBar`, `CircularProgressIndicator`, `DropdownButton`, `DropdownButtonFormField`, `DropdownButtonHideUnderline`, ad-hoc error/empty `Column` widgets, and raw `ElevatedButton`/`FilledButton`/`TextButton`/`Card` where a `Thanks*` widget exists.
 
 ---
 
