@@ -33,11 +33,13 @@ Clients MUST communicate directly with Firestore and Firebase Storage via Client
 
 ## 4. Separation of Concerns & Single Repository Contract
 - **Use Cases vs Repositories:** Multi-step business orchestration, authorization, and validation belong in deep Use Cases (`use_cases/`) or the cohesive module boundary (`deep_modules.md` §3 — never create shallow 1-call pass-through `use_case` wrappers). Callable handlers act only as thin dispatchers; repositories handle data access and persistence via Firebase Admin SDK.
+- **Dedicated Mappers & Strict File Responsibility:** Every module MUST place DTO, JSON, and Firestore mapping functions in `<module>_mappers.ts` (and models/DTOs in `<module>_models.ts`). Defining model/DTO classes, mapper functions, or helper classes inline inside `<module>_repository.ts`, `use_cases/`, or `<module>_functions.ts` is STRICTLY PROHIBITED.
+- **Centralize Reusable Helpers (`core/` First):** Before creating any new mapper, formatter, validator, or utility function, inspect `functions/src/core/` (`core/mappers/`, `core/utils/`, `core/errors/`, `core/adapters/`). Any generic helper usable by 2+ modules MUST be placed in `core/` — copy-pasting helper or mapping logic across modules is STRICTLY PROHIBITED.
 - **Single Repository per Module:** All Firestore reads/writes for a module MUST belong to its single `<module>_repository.ts`. Creating sibling `*_lookup.ts`, `*_store.ts`, `*_reader.ts`, or `*_writer.ts` files is STRICTLY PROHIBITED.
-- **Cross-Module Access:** Cross-module workflows MUST consume the other module's public abstract contract (`<module>_contract.ts`) or compose injected repository interfaces. Direct Firestore access across module boundaries is STRICTLY PROHIBITED.
-  - **Strict Barrel Import Boundary:** All cross-module access MUST import strictly from the target module's self-contained `<module>_contract.ts` boundary (or `index.ts` re-exporting it), never leaking concrete repository classes or raw constants; read only `<module>_contract.ts` when integrating a sibling module. Deep imports into another module's internal files (`from '../<module>/<module>_models'` or `from '../<module>/<module>_repository'`) are STRICTLY PROHIBITED.
-  - **Circular Evaluation Prevention:** Sibling files within the same module import directly from each other (e.g., `./<module>_models`), never through their own `index.ts`. In `index.ts`, constants, models, and types MUST be exported *before* repositories, managers, or functions to guarantee zero runtime circular-evaluation glitches.
-  - **Strict Snake_case Naming:** All module files MUST follow the invariant `<module>_<type>.ts` (`_models.ts`, `_repository.ts`, `_functions.ts`, `_constants.ts`, `_contract.ts`), banning dot notation (`.models.ts`, `.repository.ts`).
+- **Cross-Module Access:** Cross-module workflows MUST consume the other module's public `index.ts` boundary or compose injected repository interfaces. Direct Firestore access across module boundaries is STRICTLY PROHIBITED.
+  - **Strict Barrel Import Boundary:** All cross-module access MUST import strictly from the target module's `index.ts` boundary (selective named exports + concise docstrings only—never `export *`, never leaking concrete repository classes or raw constants); read only `index.ts` when integrating a sibling module. Deep imports into another module's internal files (`from '../<module>/<module>_models'` or `from '../<module>/<module>_repository'`) are STRICTLY PROHIBITED.
+  - **Circular Evaluation Prevention:** Sibling files within the same module import directly from each other (e.g., `./<module>_models`), never through their own `index.ts`. In `index.ts`, types and models MUST be exported *before* callable functions or managers to guarantee zero runtime circular-evaluation glitches.
+  - **Strict Snake_case Naming:** All module files (except `index.ts`) MUST follow the invariant `<module>_<type>.ts` (`_models.ts`, `_mappers.ts`, `_repository.ts`, `_functions.ts`, `_constants.ts`), banning dot notation (`.models.ts`, `.repository.ts`).
 
 ## 5. Transport vs. Persistence Separation
 - **Firestore Persistence:** Persist `DateTime` as Firestore Admin SDK `Timestamp`. Server timestamps MUST be used for create/update/delete metadata.
@@ -46,6 +48,7 @@ Clients MUST communicate directly with Firestore and Firebase Storage via Client
   - Normalize incoming values to UTC before persistence.
   - Serialize outgoing Firestore timestamps back to the agreed JSON shape.
 - Invalid timestamps or protected enum values MUST yield typed validation failures—NEVER permissive fallback defaults or server current time.
+- **Cross-Boundary Event Schemas & Implicit `v1` Versioning:** Define explicit request/response, trigger, and async event contracts in `<module>_commands.ts` / `<module>_models.ts`. Initial (`v1`) payloads and symbols MUST stay unversioned by default (never hardcode `v1` or require `schemaVersion: 1` across existing files; omitted `schemaVersion` is treated as `v1`). Introduce an explicit version (`v2`, `v3`, or `schemaVersion: 2`, `3`...) ONLY on breaking changes while older clients or queued jobs remain live—route active versions explicitly and fail closed on unsupported versions.
 
 ## 6. Concurrency, Atomicity & File-Size Thresholds
 - **Multi-Document Writes:** MUST use atomic operations (Transactions via `runTransaction`, Batched Writes via `batch.commit()`) to prevent partial failures.
@@ -62,14 +65,14 @@ Clients MUST communicate directly with Firestore and Firebase Storage via Client
 - **TypeScript Lint & Line-Length Compliance:** Run the functions linter and TypeScript build (`npm --prefix functions run check`) before every hand-off. Fix all lint errors and line-length violations (wrap long lines cleanly instead of disabling ESLint rules).
 
 ## 8. Folder Structure (`functions/src`)
-- **`core/`**: Infrastructure, middleware, auth resolution, shared persistence helpers, `adapters/` (single canonical home for external third-party SDK/API `<capability>_adapter.ts` wrappers so any module can reuse them), and base `PlatformFailure` errors.
+- **`core/`**: Infrastructure, middleware, auth resolution, shared persistence helpers, `mappers/` (shared Firestore `Timestamp`, JSON, and DTO serialization helpers), `utils/` (pure stateless cross-module helpers), `adapters/` (single canonical home for external third-party SDK/API `<capability>_adapter.ts` wrappers so any module can reuse them), and base `PlatformFailure` errors.
 - **`modules/<module_name>/`**: Module-driven backend services:
   - `<module>_models.ts`: Schemas and payload DTOs. Constants must be `static readonly`.
+  - `<module>_mappers.ts`: Dedicated DTO ↔ domain model ↔ Firestore/JSON mapping functions.
   - `<module>_constants.ts`: Collection names, field names, callable names, query constants.
   - `use_cases/`: `<verb>_<noun>_use_case.ts` containing business rules, authorization, and validation.
-  - `<module>_repository.ts`: Data-access class handling Firestore `get`, `set`, transactions, and batches.
+  - `<module>_repository.ts`: Abstract repository interface (`export interface <Module>Repository`) and data-access implementation handling Firestore `get`, `set`, transactions, and batches.
   - `<module>_validators.ts`: Pure validation functions and schemas.
   - `<module>_commands.ts`: Callable request/response contracts and payload readers.
   - `<module>_functions.ts`: HTTP/Callable entry points parsing requests and dispatching to Use Cases.
-  - `<module>_contract.ts`: Mandatory public module boundary contract exporting all public types, constants, models, repositories, and callable interfaces (re-exported by `index.ts`).
-  - `index.ts`: Public module export barrel re-exporting `<module>_contract.ts`.
+  - `index.ts`: Sole public module boundary using selective named exports (`export type { ... }`, `export { ... }`) with concise docstrings to expose only public-facing interfaces, models, and callable entry points so external callers rely solely on `index.ts` (never `export *`, never export concrete repositories or raw `<module>_constants`).

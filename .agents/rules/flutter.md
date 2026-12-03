@@ -53,14 +53,17 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
   - `ref.watch`: Unconditionally at top of `build()`. NEVER inside branches, loops, or callbacks.
   - `ref.read`: Inside callbacks (`onPressed`) or controller event handlers. NEVER inside `build()`.
 - **Single Intent Dispatch:** One user action -> one controller notifier call. Widgets MUST NOT coordinate multiple calls, derive workflow decisions, or import from `use_cases/`.
-- **No Pass-Through Providers & Hidden Cache Mutators:** Do not create thin wrapper providers that only forward repository calls. Keep internal cache mutators (e.g. `upsertLocal`, `removeLocal`) private to the owning module — expose only clean read/intent contracts in `<module>_contract.dart`.
+- **No Pass-Through Providers & Hidden Cache Mutators:** Do not create thin wrapper providers that only forward repository calls. Keep internal cache mutators (e.g. `upsertLocal`, `removeLocal`) private to the owning module — export only clean read/intent contracts via `index.dart` (`show ...`).
 - **Scoped Listeners (`ref.listen`):** Trigger one-time side effects (loaders, toasts, post-mutation navigation) reactively via `ref.listen` in `build()` observing the controller's `AsyncValue<void>?` operation field using `next?.whenOrNull(...)`. Never imperatively `await` a controller mutation and inspect a boolean return value inside widget callbacks to drive UI feedback.
 
 ## 6. Transport, Persistence & Fail-Closed Parsing
 - **Callable Transport:** Callable request/response contracts MUST be JSON-compatible. Timestamps in callables MUST use `{seconds, nanoseconds}` UTC JSON format—NEVER raw SDK `Timestamp` objects. Map to UTC `DateTime` at the repository boundary.
+- **Cross-Boundary Schemas & Implicit `v1` Versioning:** Define explicit callable and persisted payload shapes in `models/` (never ad-hoc inline maps). Initial (`v1`) payloads and names MUST remain unversioned by default (never hardcode `v1` or require `schemaVersion: 1` across existing files; omitted `schemaVersion` is treated as `v1`). Introduce an explicit version (`v2`, `v3`, or `schemaVersion: 2`, `3`...) ONLY on breaking changes while older app versions or stored records remain live, and fail closed on unsupported versions.
 - **Enums Over Primitives:** Use `@JsonValue`-annotated Dart enums with extensions/properties for states, roles, types, and discrete visual/formatting options (alignments, levels, variants, layout modes) — never raw `String`s or `int` codes.
 - **Cohesive Value Objects:** Group tightly coupled multi-field domain configurations (such as page geometry/margins, dimensions, or address/range settings) into dedicated immutable Freezed value objects rather than scattering individual fields across the parent entity root.
 - **Deserialization Invariants:** Optional fields MUST specify `@Default(...)`. Non-critical enums use `@JsonKey(unknownEnumValue: ...)`. Security-critical identifiers, roles, tenant keys, and mandatory fields MUST fail closed on invalid or unrecognized values—NEVER use permissive fallbacks.
+- **Dedicated Mappers & Strict File Responsibility:** Every module MUST place custom Firestore, callable, and JSON mapping functions in `<module>_mappers.dart` (and models/DTOs in `models/`). Defining model/DTO classes, mapper functions, or helper classes inside `<module>_repository.dart`, `use_cases/`, `features/*_state.dart`, or widgets is STRICTLY PROHIBITED.
+- **Centralize Reusable Helpers (`core/` First):** Before creating any new mapper, formatter, validator, or utility function, inspect `app/lib/core/` (`core/mappers/`, `core/utils/`, `core/validators/`, `core/adapters/`). Any generic helper usable across 2+ modules MUST be placed in `core/` — copy-pasting helper functions across modules is STRICTLY PROHIBITED.
 
 ## 7. Functional Error Handling & Pure Module Validators
 - **Functional Results:** Repositories and use cases MUST return `Either<PlatformFailure, T>` via `fpdart`. Catch and map exceptions to `PlatformFailure` at the repository boundary. NEVER throw unhandled exceptions across architectural layers.
@@ -71,15 +74,16 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
 - **Navigation Decoupling:** Route navigation MUST go through the module's `<module>_navigation.dart` extending `ThanksNavigator`, and all dialog dismissals and back-navigation actions MUST use `ThanksNavigator.pop(...)`. Raw route strings (`context.go('/...')`) and direct `Navigator.of(context)` calls in widgets and dialogs are BANNED.
 
 ## 9. Folder Structure (`app/lib`)
-- **`core/`**: Universal infrastructure: `routing/`, `navigation/`, `errors/`, `validators/`, `utils/` (pure, stateless cross-module helpers), `adapters/` (single canonical home for third-party SDK/API wrappers so any module can reuse them without migration; no shallow pass-through wrappers per `deep_modules.md`), `widgets/`. No module-specific business logic.
+- **`core/`**: Universal infrastructure: `routing/`, `navigation/`, `errors/`, `mappers/` (shared `Timestamp`, JSON, and transport serialization helpers), `validators/`, `utils/` (pure, stateless cross-module helpers), `adapters/` (single canonical home for third-party SDK/API wrappers so any module can reuse them without migration; no shallow pass-through wrappers per `deep_modules.md`), `widgets/`. No module-specific business logic.
 - **`modules/<module>/`**: Module-driven feature sets:
   - `models/`: Freezed entities, enums, DTOs, request/response contracts.
+  - `<module>_mappers.dart`: Dedicated DTO ↔ domain model ↔ Firestore/JSON mapping functions.
   - `use_cases/`: Optional complex multi-step orchestration (e.g. upload + DB write + rollback) returning `Either<PlatformFailure, T>`. Never create pass-through `use_case` files for simple 1-call CRUD, toggles, or soft deletes (`deep_modules.md` §3); widgets never import here.
   - `services/`: Optional pure domain engines (resolvers, compilers, calculators) with descriptive, single-purpose names — never a catch-all `<module>_service.dart`.
   - `features/<feature>/`: `<feature>_page.dart` / `<feature>_view.dart`, `<feature>_state.dart`, private child widgets (Tier 1).
   - `widgets/`: Module-shared widgets and self-contained sections (Tier 3).
   - `<module>_navigation.dart`: Module route definitions extending `ThanksNavigator`.
-  - `<module>_repository.dart`: Data persistence contracts and Firestore implementations.
+  - `<module>_repository.dart`: Abstract repository interface (`abstract interface class <Module>Repository`) and concrete Firestore implementation.
   - `<module>_validator.dart`: Pure module validation, eligibility filtering, and business rules.
   - `<module>_constants.dart`: Dedicated module constants container for collection paths, field names, and runtime status/query constants. All queries and lookups MUST consume constants from this file—never raw string literals.
-  - `<module>_contract.dart`: Mandatory self-contained public boundary exposing abstract interfaces, typed contracts, public Riverpod read/intent providers, navigation contracts, and public models with concise docstrings (replaces `<module>_providers.dart`). Never re-export concrete `Firebase*Repository` classes, `<module>_constants`, internal screens, or internal cache mutators.
+  - `index.dart`: Mandatory public module boundary using selective `export '...' show ...;` statements with concise docstrings to expose only public-facing interfaces, typed contracts/models, public Riverpod read/intent providers, and navigation contracts so external callers rely solely on `index.dart`. Never export concrete `Firebase*Repository` classes, `<module>_constants`, internal screens, or internal cache mutators.

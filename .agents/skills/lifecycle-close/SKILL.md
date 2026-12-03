@@ -34,7 +34,7 @@ Independently verify the complete integrated implementation against its original
    - Verify the core Goal and critical user journeys (including empty, validation, permission, concurrency, and failure paths) work end-to-end.
 2. **Audit Seams, Security & Orphans:**
    - Check routes, navigation, state contracts, and authorization checks at the enforcement boundary (not merely hiding UI).
-   - **Deep Module & Contract Audit:** Verify `<module>_contract` is self-sufficient (a caller/agent understands and calls it without reading internal files), hides concrete repositories/raw constants/cache mutators, contains zero shallow pass-through `use_case` wrappers (`deep_modules.md` §§1, 3), and has tests targeting the module boundary.
+   - **Deep Module & Index Boundary Audit:** Verify `index.dart` / `index.ts` uses selective named exports with docstrings to expose only public-facing classes, interfaces, and functions (so external callers and agents consume the module without reading internal files), hides concrete repositories/raw constants/cache mutators, zero shallow pass-through `use_case` wrappers exist (`deep_modules.md` §§1, 3), and tests target the module boundary.
    - Run dedicated `grep` searches for orphaned exports, dead routes, dangling imports, stale test mocks, and debug statements (`console.log`, `print`, `debugger`).
    - Verify `lifecycle/00-status.md` task titles and anchor links match `lifecycle/03-plan.md` headings and final screen/module names, and sync any mid-build UX/field-order changes into `01-discover.md` / `02-design.md`.
 3. **Run Global Verification Suite:**
@@ -68,7 +68,7 @@ Independently verify the complete integrated implementation against its original
 ### Pre-Flight Checklist
 
 Before requesting final approval, verify:
-- **Outcomes, Seams & Deep Contracts Verified:** Goal and every exact `F-N` feature verified against real code/tests; Orphan Hunter, `00-status.md` anchor audit, mid-build UX sync, and self-sufficient `<module>_contract` / anti-shallow audit clean.
+- **Outcomes, Seams & Deep Boundaries Verified:** Goal and every exact `F-N` feature verified against real code/tests; Orphan Hunter, `00-status.md` anchor audit, mid-build UX sync, and selective `index.dart` / `index.ts` / anti-shallow audit clean.
 - **Global Checks Documented:** Analyzer/linter and test suites run and honestly recorded (`Passed` / `Failed` / `Not Run`).
 - **Improvements Decided:** All identified opportunities presented and decided by the user, with any deferred feature items (`Imp-N`) synced to permanent module backlog docs.
 - **Permanent Docs & Glossary Synced:** `docs/modules/` updated with `Deferred` backlog items copied; `Glossary (Core Terms)` promoted to root `GLOSSARY.md`.

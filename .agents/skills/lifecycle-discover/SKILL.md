@@ -20,9 +20,9 @@ The output is an approved **Discovery document** (`lifecycle/01-discover.md`) de
 - **Turn Weak Requirements Into Concrete Proposals:** When a requirement is vague (e.g. *"add filters"* or *"make it customizable"*), never ask an open-ended *"What do you want?"* Inspect the codebase's real fields and propose a concrete starter set for the user to confirm or tweak in one turn.
 - **Generalize Beyond Sample Artifacts:** Treat user-provided examples, screenshots, or sample files as *illustrative test cases*, not hardcoded domain constraints. Confirm what is a universal default vs. a per-item configurable setting.
 - **One Question Per Turn & Warm Collaborative Tone:** Ask one focused decision at a time in plain, 5th-grade English (zero corporate/technical jargon). Briefly show what you found before asking, reflect the user's answer back in one sentence before advancing, and lead with empathy on fuzzy or frustrating problems.
-- **Zero Silent Assumptions (`ASM-N` Queue):** Never treat an unconfirmed inference or a recommended default as an approved requirement. Log every unconfirmed assumption, gap, or `[High Risk]` unknown in `**Open Questions (ASM-N):**` under `## 6. Current System & Evidence` and clear each item into `## 2`, `## 3`, or `## 4` once explicitly decided.
+- **Zero Silent Assumptions (`ASM-N` Queue):** Never treat an unconfirmed inference or a recommended default as an approved requirement. Log every unconfirmed assumption, gap, or `[High Risk]` unknown in `## 7. Open Questions (ASM-N)` and clear each item into `## 2`, `## 3`, or `## 4` once explicitly decided.
 - **User-Owned Scope & Live Document:** Explore broadly without filtering early; let the user own all `Deferred` vs. `Out of Scope` triage late in the phase. Update `lifecycle/01-discover.md` in place after every turn (never batch updates), and immediately append any skill/workflow friction to `lifecycle/refine.md`.
-- **Strict Phase Boundaries (Zero Tech or Layout Leaks in `§§1–5`):** Define *what* users need in 5th-grade English — never *how* to code or lay it out. Keep file paths, DB paths/fields (`deletedAt`, `id`), SDK/library names, and exact UI placement specs (e.g. "half-height image", "place X first") out of `§§1–5`; cite code evidence strictly in `§6`. No prototypes (Phase 2), task plans (Phase 3), or code/tests (Phase 4).
+- **Strict Phase Boundaries (Zero Tech or Layout Leaks in `§§1–5`):** Define *what* users need in 5th-grade English — never *how* to code or lay it out. Keep file paths, DB paths/fields (`deletedAt`, `id`), SDK/library names, internal/sibling repo or reference-app names, design-system names, and exact UI placement specs (e.g. "half-height image", "place X first") out of `§§1–5`; cite code and reference-app evidence strictly in `§6`. No prototypes (Phase 2), task plans (Phase 3), or code/tests (Phase 4).
 
 ---
 
@@ -33,7 +33,7 @@ Follow these steps strictly in order:
 ### Step 0 — Session Check (Resume vs. New)
 
 Check whether `lifecycle/01-discover.md` already exists with content:
-- **If resuming:** Read the file as your working map. State the `**Goal:**` aloud in chat, scan `**Open Questions (ASM-N):**` in `## 6` for unresolved `ASM-N` items, and ask: *"Shall we continue from [last open branch], or has anything changed since we last spoke?"* Do not restart intake.
+- **If resuming:** Read the file as your working map. State the `**Goal:**` aloud in chat, scan `## 7. Open Questions (ASM-N)` for unresolved `ASM-N` items, and ask: *"Shall we continue from [last open branch], or has anything changed since we last spoke?"* Do not restart intake.
 - **If new:** Proceed to Step 1.
 
 ### Step 1 — Pre-Flight Research (Before Asking Anything)
@@ -43,11 +43,11 @@ Check whether `lifecycle/01-discover.md` already exists with content:
    - *Brief/fuzzy:* Identify the core missing context for Step 2.
    - *Detailed spec:* Treat it as a hypothesis to verify — check for missing states, roles, and failure modes.
 2. **Gather Evidence (Two Tracks):**
-   - **Track A — Existing Codebase:** Read root `GLOSSARY.md` (if present) and sibling `<module>_contract` / `docs/modules/` files first (saving tokens); `grep` internal models, rules, routes, and tests only for modules directly affected by the request.
+   - **Track A — Existing Codebase:** Read root `GLOSSARY.md` (if present) and sibling `index.dart` / `index.ts` boundary or `docs/modules/` files first (saving tokens); `grep` internal models, rules, routes, and tests only for modules directly affected by the request.
    - **Track B — Greenfield (No Codebase):** Extract stated user constraints, identify 2–3 comparable domain patterns, note implicit industry/platform constraints, and document the current manual workaround or status quo (never leave current system blank).
-3. **Populate `## 6. Current System & Evidence` & Seed `## 5. Glossary`:**
-   - Record concise, source-cited bullets (`file:line` or domain source) under `**Current System & Verified Facts:**` in `## 6`.
-   - Log all unconfirmed inferences, gaps, and `[High Risk]` unknowns (security, permissions, data integrity, UX blockers) in `**Open Questions (ASM-N):**` in `## 6` with `Status: Ready to ask` or `Waiting on ASM-X`.
+3. **Populate `## 6` & `## 7`, and Seed `## 5. Glossary`:**
+   - Record verified facts in `## 6. Current System & Verified Facts` using the multi-line block (`**[Area / Module]**` heading, then `- **Source:**` and `- **Details:**` on separate lines).
+   - Log all unconfirmed inferences, gaps, and `[High Risk]` unknowns (security, permissions, data integrity, UX blockers) in `## 7. Open Questions (ASM-N)` with `Status: Ready to ask` or `Waiting on ASM-X`.
    - Seed `## 5. Glossary (Core Terms)` with key domain terms in plain English (reusing `GLOSSARY.md` where available).
 
 ### Step 2 — Confirm Goal, Surface Map & "Broader Picture" Pass
@@ -73,9 +73,9 @@ Work through one feature branch completely (`### F1` → `### F2`) before moving
 
 1. **Write Screen-Anchored, Flat User-Capability Items (`F-N.x`):**
    - Anchor each `### F-N` heading to the exact screen(s) or flow covered inside its `F-N.x` bullets (e.g. name it `### F4 — Catalog Detail...` if it covers both services and categories) — no extra `_Outcome:_` or `_Why:_` filler lines beneath headings.
-   - Order `F-N.x` bullets in natural user-journey flow (**Open → View/Sort → Search/Filter → Primary Action → Row Actions → Downstream Lookups**) and start distinct capabilities with a 1–2 word **bold topic anchor** (e.g. `**Filter:** ...`, `**View Toggle:** ...`) for instant scanning without adding sub-sections.
+   - Order `F-N.x` bullets in natural user-journey flow (**Entry Point / Open → View/Sort → Search/Filter → Primary Action → Row Actions → Downstream Lookups**) and start distinct capabilities with a 1–2 word **bold topic anchor** (e.g. `**Filter:** ...`, `**View Toggle:** ...`) for instant scanning without adding sub-sections. Always confirm where users open the screen/flow and who sees the entry point.
    - Write `F-N.x` items as a **strictly flat** 1-line list in **user-capability / outcome phrasing** (**5–15 words each, one capability per line, zero `;` chaining, zero nested sub-bullets, zero corporate or code jargon**). Never use developer task verbs (`Create`, `Build`, `Implement`) or repeated `"Able to..."` filler.
-   - Split multi-mode displays (List vs. Card view), 3+ part rules, and required vs. optional inputs into separate lines. Tag gated actions consistently by role (`(Owner / Admin)` vs. `(All staff)`), and add a brief `e.g.` inline example on conditional rules (e.g., `e.g. same name allowed in different categories, blocked in same set`).
+   - Split multi-mode displays (List vs. Card view), 3+ part rules, and required vs. optional inputs into separate lines. Tag gated actions consistently by role (`(Owner / Admin)` vs. `(All staff)`), verify every tagged role can actually reach that prerequisite state (e.g., an `Admin` cannot set an initial Business Code if `Admin` sign-in depends on it), and add a brief `e.g.` inline example on conditional rules (including format, length, and case-sensitivity rules for codes, usernames, or passwords, e.g., `e.g. same name allowed in different categories, blocked in same set`).
    - *Avoid:* `- Create a form with Name, Price, Duration, Image, and Status` / `- Show card with top half-height image`
    - *Require:* `- **View Toggle:** Switch between compact list and card views` / `- **Required Name:** Enter service name` / `- **Optional Details:** Add description, price, duration, or photo` / `- **Add Service:** Tap "+ Add Service" (Owner / Admin)`
 2. **Resolve Open Questions One by One (Prioritize `[High Risk]` First):**
@@ -103,20 +103,20 @@ Work through one feature branch completely (`### F1` → `### F2`) before moving
    Which behavior should win, or do we need a migration path?
    ```
 
-   - **Move-and-Clear + Unblock:** After every resolved `ASM-N`, promote it to `## 2`, `## 3`, or `## 4`, **remove** it from `**Open Questions (ASM-N):**` in `## 6`, and immediately mark any newly unblocked `Waiting on ASM-X` items as `Ready to ask`.
+   - **Move-and-Clear + Unblock:** After every resolved `ASM-N`, promote it to `## 2`, `## 3`, or `## 4`, **remove** it from `## 7. Open Questions (ASM-N)`, and immediately mark any newly unblocked `Waiting on ASM-X` items as `Ready to ask`.
 3. **Cover All 5 Edge-Case Lenses Inline Per Feature (`F-N-E1`–`F-N-E5`):**
    - Document all 5 lenses directly under each feature as **flat 1-line bullets in plain 5th-grade English** (zero `;` chaining, zero DB/code field names): *Zero/Empty State*, *Validation & Recovery*, *Permissions & Access*, *State & Concurrency*, and *Data Lifecycle* (each confirmed or marked `N/A — reason`).
-   - Internally sanity-check relevant resilience angles (role/self boundaries, halfway failure, reversibility, external dependencies, rollout/migration, observability, locale) and surface any gap as an `ASM-N` question.
+   - Internally sanity-check relevant resilience angles (role/self boundaries including self-demotion, active-session handling on deactivation/role change, auth error specificity, pre-lock edit/confirmation before permanent lock-in, halfway failure, reversibility, external dependencies, rollout/migration, observability, locale) and surface any gap as an `ASM-N` question.
 
 ### Step 4 — Scope Triage, Trade-Off Decisions & Block Confirmation
 
 1. **User-Owned Scope Triage (`## 3. Deferred & Out of Scope`):**
-   - Once all features and edge cases are clear, let the user triage excluded items against the `**Goal:**`:
-     - **Deferred:** Reviewed items saved for a later cycle (copied to `docs/modules/<module>/README.md` in Phase 5 Close).
-     - **Out of Scope:** Items sitting beyond the stated Goal, with a 1-line reason.
+   - Once all features and edge cases are clear, let the user triage excluded items against the `**Goal:**`, keeping **one item per bullet** (never bundle unrelated items on one line):
+     - **Deferred:** Reviewed items saved for a later cycle within this feature/module (copied to `docs/modules/<module>/README.md` in Phase 5 Close).
+     - **Out of Scope:** Items sitting beyond the stated Goal or owned by a separate module, with a 1-line reason.
 2. **Record Trade-Off Decisions Only (`## 4. Key Decisions & Rationale`):**
-   - **Only log a `DEC-N` when a real product/behavior alternative was considered and rejected** (e.g. *Pause toggle vs. Permanent delete*, *Unique per business vs. Unique per category*, *Workspace-only vs. Shared marketplace*). Never log Phase 3 schema/package choices (`collection paths`, `intl`, UI library APIs) or restate an `F-N.x` rule already in `## 2`.
-   - Keep every `DEC-N` to a tight 2-line block (`**Choice:**` ≤ 20 words, `**Why:**` ≤ 15 words naming the rejected alternative or accepted trade-off, zero `;` chaining). `01-discover.md` remains the single home for product and flow decisions (including any uncovered in Phase 2 — Design).
+   - **Only log a `DEC-N` when a real product/behavior alternative was considered and rejected** (e.g. *Pause toggle vs. Permanent delete*, *Unique per business vs. Unique per category*, *Workspace-only vs. Shared marketplace*). Never log Phase 3 schema/package choices (`collection paths`, `intl`, UI library APIs), cite internal reference repos/design systems, or restate an `F-N.x` rule already in `## 2`.
+   - Keep every `DEC-N` to a tight 2-line block (`**Choice:**` ≤ 20 words, `**Why:**` ≤ 15 words explicitly naming the rejected alternative or accepted trade-off, zero `;` chaining). `01-discover.md` remains the single home for product and flow decisions (including any uncovered in Phase 2 — Design).
 3. **Per-Feature-Block Confirmation:**
    - Present the current `01-discover.md` feature blocks and receive explicit confirmation before requesting final Gate 1 approval.
 
@@ -128,11 +128,11 @@ Work through one feature branch completely (`### F1` → `### F2`) before moving
 
 Before requesting Phase 1 approval, verify:
 - **Goal & Problem Settled:** `**Goal:**` (≤ 30 words, no feature list) and `**The Problem:**` are confirmed in `## 1. At a Glance`.
-- **Screen-Anchored Features & Comprehension:** Every `### F-N` title matches all entities inside it; `F-N.x` items follow user-journey order with bold topic anchors, consistent role tags, inline `e.g.` examples on conditional rules, 5–15 words per line (multi-mode views and required/optional fields split cleanly), and all 5 `F-N-E1`–`F-N-E5` edge-case bullets confirmed.
-- **Plain Language & Zero Tech/Layout Leaks:** `§§1–5` use 5th-grade English with zero `;` chaining, zero DB paths/field names (`deletedAt`, `updatedAt`), zero package/library names, and zero Phase 2 layout geometry specs (code pointers sit strictly in `§6`).
-- **Broader Picture & Consequences Explored:** Blind spots (Day-2 ops, roles/devices, existing data, auto-defaults/overrides, simpler workflows) and downstream consequences were surfaced and decided.
-- **User-Triaged Scope & Trade-Off `DEC-N` Caps:** `## 3` holds user-confirmed `Deferred` / `Out of Scope` items; `## 4` logs only real rejected-alternative trade-offs (`Choice` ≤ 20 words, `Why` ≤ 15 words naming the rejected option) with zero feature restatements or contradictions against `## 2`.
-- **Glossary & Evidence Current:** `## 5. Glossary (Core Terms)` has plain definitions (≤ 15 words); `## 6. Current System & Evidence` has verified facts (`file:line` or source) and `**Open Questions (ASM-N):**` is cleared to `- None.`.
+- **Screen-Anchored Features & Comprehension:** Every `### F-N` title matches all entities inside it; `F-N.x` items follow user-journey order (including workspace entry points) with bold topic anchors, consistent and reachable role tags, inline `e.g.` examples on conditional/format rules, 5–15 words per line (multi-mode views and required/optional fields split cleanly), and all 5 `F-N-E1`–`F-N-E5` edge-case bullets confirmed.
+- **Plain Language & Zero Tech/Layout Leaks:** `§§1–5` use 5th-grade English with zero `;` chaining, zero DB paths/field names (`deletedAt`, `updatedAt`), zero package/library/reference-repo/design-system names, and zero Phase 2 layout geometry specs (code and reference pointers sit strictly in `§6`).
+- **Broader Picture & Consequences Explored:** Blind spots (Day-2 ops, roles/devices, existing data, active sessions, self-lockout/demotion, auto-defaults/overrides, simpler workflows) and downstream consequences were surfaced and decided.
+- **User-Triaged Scope & Trade-Off `DEC-N` Caps:** `## 3` holds one-per-line user-confirmed `Deferred` / `Out of Scope` items; `## 4` logs only real rejected-alternative trade-offs (`Choice` ≤ 20 words, `Why` ≤ 15 words naming the rejected option) with zero feature restatements or contradictions against `## 2`.
+- **Glossary, Facts & Questions Current:** `## 5. Glossary (Core Terms)` has plain definitions (≤ 15 words); `## 6. Current System & Verified Facts` has multi-line source-cited verified facts (`Source:` + `Details:` on separate lines); `## 7. Open Questions (ASM-N)` is cleared to `- None.`.
 
 ### Requesting User Approval (Phase 0 Protocol)
 
@@ -203,16 +203,27 @@ Before requesting Phase 1 approval, verify:
 | **[Term 1]** | [Simple, everyday definition (≤ 15 words)] |
 | **[Term 2]** | [Simple, everyday definition (≤ 15 words)] |
 
-## 6. Current System & Evidence
+## 6. Current System & Verified Facts
 
-**Current System & Verified Facts:**
-- **[Area / Module]** (`file:line` or source): [One short confirmed fact about how it works today]
-- **[Area / Module]** (`file:line` or source): [Second confirmed fact, if needed]
+**[Area / Module 1]**
+- **Source:** `file:line` *(or domain source)*
+- **Details:** [One short confirmed fact about how it works today]
 
-**Open Questions (ASM-N):** *(replace items with `- None.` once resolved into §2/§3/§4; prefix critical items with `[High Risk]`)*
+**[Area / Module 2]**
+- **Source:** `file:line` *(or domain source)*
+- **Details:** [Second confirmed fact, if needed]
 
-**ASM-1 — [Short Topic Title]**
+## 7. Open Questions (ASM-N)
+
+*(When all questions are resolved into `§2`, `§3`, or `§4`, replace the entries below with `- None.`.)*
+
+**[High Risk] ASM-1 — [Short Topic Title]**
 - **Assumption / Question:** [What was inferred or remains unknown]
 - **Basis:** [Why not confirmed from evidence]
-- **Status:** Ready to ask *(or "Waiting on ASM-X")*
+- **Status:** Ready to ask
+
+**ASM-2 — [Short Topic Title]**
+- **Assumption / Question:** [Follow-up unknown dependent on ASM-1]
+- **Basis:** [Why not confirmed from evidence]
+- **Status:** Waiting on ASM-1
 ```

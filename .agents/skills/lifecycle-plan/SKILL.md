@@ -21,9 +21,9 @@ Convert approved Designs and Prototypes from Phase 2 into a clean, actionable **
   - *File-Size Thresholds (900 / 1000 lines):* Check line counts of every existing file being modified; if it exceeds 900 lines or will cross 1000 lines, schedule an upfront `Prefactor <Target>` task first.
   - *No Black-Box Libraries or Platform Surprises:* Before locking tasks, inspect the actual API/source of every non-trivial library, design-system widget/variant (e.g. side-panel dialogs, error button colors, dropdowns), and platform requirement (e.g. Web Storage CORS, emulator runtime deps) used by the prototypes. Record non-obvious constraints in `**Seam Note:**` (never waste it on routine build commands).
 - **Create-Before-Read Vertical Slice Order (Hard Rule):** Never order tasks linearly by `F1 → F2 → F3` screen headings when `F1` is a Read/List/Detail screen and `F2`/`F3` author the records. Schedule across features in strict data-dependency order: **Rules/Backend → Models/Repo → Create/Authoring (or executable dev/emulator seed) → Browse/List/Search/Filter → Detail/Edit/Toggle/Delete**. Never schedule a Browse, Filter, or Detail `User Verification` task before Create/Seed exists — and never inject temporary `kDebugMode` dummy data into UI widgets to work around missing Create tasks. Every boundary crossing (URL query param, webhook, emitted event, job queue) must also pair its emitter and consumer 1:1.
-- **Compile-Clean Slices & Live Dev Readiness:** Every task must compile and pass its own checks. When rules or CORS change before live UI `User Verification`, include an explicit emulator target or dev-rules/CORS deploy step so manual testing is never blocked on stale dev rules. Schema changes across deployed layers must include live data fallbacks for unmigrated records.
+- **Compile-Clean Slices & Live Dev Readiness:** Every task must compile and pass its own checks. When rules or CORS change before live UI `User Verification`, include an explicit emulator target or dev-rules/CORS deploy step so manual testing is never blocked on stale dev rules. Schema changes across deployed layers must keep `v1` unversioned by default, introduce explicit `v2+` versioning only on breaking changes, and include live data fallbacks for unmigrated records.
 - **Rule-File Placement & Verbatim Citations:** Verify every planned directory, filename, and widget tier matches `.agents/rules/` (e.g. `core/adapters/` not `core/platform/`, `<module>_repository.dart`, Tier 1 same-file private widgets by default unless a Tier 2 `widgets/` split is justified by size). Under **Agent Verification**, write concrete `- Verify <exact condition> (<file> — <Exact Section Heading>)` bullets citing verbatim rule section titles — never merge or invent section names.
-- **Two-Tier Portable Verification (Zero Hunting in Setup):** Separate **Agent Verification** (explicit rule checks + portable linter/test commands, never hardcoded `/Users/<name>/...` personal paths) from **User Verification** (`Setup / Action / Expected`). `Setup` must list exact files, exact portable commands, required runtime/emulator prereqs (e.g. JDK version, CORS), and click-by-click app steps.
+- **Two-Tier Portable Verification (Zero Hunting in Setup):** Separate **Agent Verification** (explicit rule checks + portable linter/test commands, never hardcoded `/Users/<name>/...` personal paths) from **User Verification** (`Setup / Action / Expected`). `Setup` must list exact files, exact portable commands, required runtime/emulator prereqs (e.g. JDK version, CORS), and click-by-click app steps. Whenever `Setup`, `Action`, or `Expected` has more than one point, list each point as a nested sub-bullet (`>   - ...`) instead of combining them on a single line.
 - **Strict Phase Boundaries & Change-Discovery Gate:** No production code, no test execution, and no silent scope absorption. If a new requirement or behavioral/scope change surfaces during Plan, pause and run the Change-Discovery Gate (check gaps and consequences and finalize with the user first), update `01-discover.md` (and `02-design.md` if flows change), and only then update tasks. Append planning friction to `lifecycle/refine.md`.
 
 ---
@@ -34,10 +34,10 @@ Convert approved Designs and Prototypes from Phase 2 into a clean, actionable **
 
 1. **Extract Confirmed Scope:** Read `lifecycle/01-discover.md` (`F-N` headings, `F-N.x` items, `F-N-Ex` edge cases) and `lifecycle/02-design.md` (flows and selected prototype options). Every interactive element in the approved prototype must trace to an `F-N.x` item.
 2. **Inspect Codebase, Line Counts & Deep-Module Contracts:**
-   - Read sibling/dependency modules via `<module>_contract` only (`deep_modules.md` §1); open internal files only for the module being modified.
+   - Read sibling/dependency modules via `index.dart` / `index.ts` only (`deep_modules.md` §1); open internal files only for the module being modified.
    - Check line counts of every existing file to be modified against the 900/1000-line threshold (schedule `Task 4.0: Prefactor <Target>` if needed).
    - Inspect actual source/APIs of every third-party library, external design-system widget/variant (dialogs, button color roles, dropdowns), custom embed, or platform config (e.g. Web Storage CORS, emulator runtime deps) used by the approved prototypes.
-   - Design the module's **self-contained abstract `<module>_contract` and high-level intents first** before planning internal folders, collapse trivial 1-call `use_case` / provider wrappers into the deep repository/module (`deep_modules.md` §3), plan **contract-boundary tests** over brittle internal mocks, and verify paths/widget tiers against `.agents/rules/`.
+   - Design the module's **abstract interfaces (inside their owning files, e.g. `<module>_repository.*`) and curated `index.dart` / `index.ts` public exports first** before planning internal folders, collapse trivial 1-call `use_case` / provider wrappers into the deep repository/module (`deep_modules.md` §3), plan **boundary tests** over brittle internal mocks, and verify paths/widget tiers against `.agents/rules/`.
 
 ### Step 2 — Sequence Across Features in Create-Before-Read Order
 
@@ -45,7 +45,7 @@ Convert approved Designs and Prototypes from Phase 2 into a clean, actionable **
    - **Prefactoring (if needed):** Split files near 900/1000 lines first.
    - **Shared Schema / External Package Seams (isolated):** Separate cross-module model changes or external package updates from net-new module slices.
    - **Backend + Security Rules (+ Dev Publish Gate):** Server functions/APIs + DB/storage rules + Web CORS + emulator tests (plus explicit dev deploy note or emulator target before live UI verification).
-   - **Abstract Contract, Models & Deep Repository:** Define the self-contained `<module>_contract` interface (hiding concrete repositories, raw constants, and cache mutators), models, deep repository, and validators (`use_cases/` only for complex multi-step orchestration).
+   - **Public `index` Boundary, Models, Mappers & Deep Repository:** Define abstract repository interfaces inside `<module>_repository.*`, models, `<module>_mappers.*`, deep repository, validators, and curated `index.dart` / `index.ts` selective exports (hiding concrete repositories, raw constants, and cache mutators; `use_cases/` only for complex multi-step orchestration).
    - **Pure Engines / Services (when complex):** Dedicated task for parsers, compilers, resolvers, or export/PDF renderers.
    - **Create / Authoring Slices FIRST (or Executable Seed):** Implement Create/Add UI (or an executable dev/emulator seed step) **before** any List, Search, Filter, Card Grid, or Detail `User Verification` task so real records exist immediately without temporary `kDebugMode` dummy data.
    - **Browse / List / Search / Filter Slices:** Implement catalog/list/filter views once Create or Seed can populate real records.
@@ -73,7 +73,7 @@ Before requesting Phase 3 approval, verify:
 - **Create-Before-Read Execution Order:** Every Create/Authoring (or executable seed) slice precedes its dependent Browse, Filter, Search, or Detail `User Verification` task (zero temporary `kDebugMode` dummy-data workarounds), and rule/CORS changes have an emulator target or dev deploy gate before live UI checks.
 - **Small Single-Concern Tasks:** Every task targets ~3–6 files and isolates cross-module schema edits, external package changes, and heavy engines from new module slices and full UI screens.
 - **Seams, Prefactoring & Compatibility Verified:** Modified file line counts, external widget/variant parity, and platform settings (e.g. CORS, emulator runtime deps) are verified and captured in `**Seam Note:**` where non-obvious, with live fallbacks for schema changes.
-- **Deep Modules, Rule-File Placement & Verbatim Citations:** New/modified modules design self-contained abstract `<module>_contract` boundaries first with zero shallow pass-through `use_case` wrappers (`deep_modules.md` §§1, 3) and boundary-focused tests; planned paths and widget tiers strictly match `.agents/rules/` (`core/adapters/`, Tier 1 vs. Tier 2 `widgets/`); every `- Verify ...` check cites a verbatim rule section heading; every emitter/consumer boundary pairs 1:1.
+- **Deep Modules, Rule-File Placement & Verbatim Citations:** New/modified modules design abstract interfaces in their owning files with selective `index.dart` / `index.ts` boundaries first (zero shallow pass-through `use_case` wrappers per `deep_modules.md` §§1, 3) and boundary-focused tests; planned paths and widget tiers strictly match `.agents/rules/` (`core/adapters/`, `core/mappers/`, `<module>_mappers.*`, Tier 1 vs. Tier 2 `widgets/`); every `- Verify ...` check cites a verbatim rule section heading; every emitter/consumer boundary pairs 1:1.
 - **Two-Tier Portable Verification:** Every task uses portable commands (no hardcoded `/Users/<name>/...` paths), lists runtime prereqs in `Setup`, and has `Changes` bullets ≤ 15 words.
 - **Coverage Map Complete & Verbatim:** `## Coverage Map (Discover → Plan)` at the bottom accounts for 100% of `F-N.x` and `F-N-Ex` items verbatim (covering every `F-N` from `01-discover.md`) with zero `⚠️ Missing` rows.
 
@@ -111,8 +111,12 @@ Before requesting Phase 3 approval, verify:
 - Run `npm run migrate:up && npm run migrate:down` -> migrations apply and roll back cleanly.
 
 > **User Verification**
-> - **Setup:** Open `src/migrations/001_auth_tables.sql` and `src/models/user.ts` (or run `git diff src/migrations/001_auth_tables.sql src/models/user.ts`).
-> - **Action:** Confirm `sessionCount`/`activeDeviceIds` default safely for existing records and the unique `email` index is lowercase.
+> - **Setup:** *(Use nested sub-bullets whenever Setup, Action, or Expected has 2+ points; keep 1-point items inline)*
+>   - Open `src/migrations/001_auth_tables.sql` and `src/models/user.ts` (or run `git diff src/migrations/001_auth_tables.sql src/models/user.ts`).
+>   - Confirm local test database is running.
+> - **Action:**
+>   - Confirm `sessionCount` and `activeDeviceIds` default safely for existing records.
+>   - Confirm the unique `email` index is lowercase.
 > - **Expected:** Schema and model defaults match approved requirements with zero breaking changes for live data.
 
 ---
