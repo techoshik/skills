@@ -49,5 +49,5 @@ Generated files exist solely as opaque build artifacts for compilers and bundler
 
 ## 6. Deep Repositories & Functional Error Boundaries
 Repositories MUST perform deep data handling and boundary defense before returning results.
-- **Clean Domain Entities:** Repositories MUST return domain models or immutable entity objects. Returning raw database cursors, `DocumentSnapshot`, or unparsed HTTP payloads across layer boundaries is STRICTLY PROHIBITED.
+- **Clean Domain Entities:** Repositories MUST return domain models or immutable entity objects. Returning raw database cursors, `DocumentSnapshot`, or unparsed HTTP payloads across layer boundaries is STRICTLY PROHIBITED. *(Exception: a repository may return a typed `Query<DomainModel>` via `withConverter` strictly for internal `features/` pagination UI such as `FirestoreListView`, provided it is never exported across `index.*`.)*
 - **No Leaked Persistence Exceptions:** Repositories MUST catch network, timeout, and database exceptions at the boundary and map them to domain failures (e.g. returning `Either<PlatformFailure, T>` via `fpdart` in Flutter, or structured domain errors in backend services). Unhandled database exceptions must never leak to controllers or UI.

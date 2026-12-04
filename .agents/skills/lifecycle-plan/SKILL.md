@@ -37,6 +37,7 @@ Convert approved Designs and Prototypes from Phase 2 into a clean, actionable **
    - Read sibling/dependency modules via `index.dart` / `index.ts` only (`deep_modules.md` §1); open internal files only for the module being modified.
    - Check line counts of every existing file to be modified against the 900/1000-line threshold (schedule `Task 4.0: Prefactor <Target>` if needed).
    - Inspect actual source/APIs of every third-party library, external design-system widget/variant (dialogs, button color roles, dropdowns), custom embed, or platform config (e.g. Web Storage CORS, emulator runtime deps) used by the approved prototypes.
+   - **Scale & Read-Cost Bounds:** For high-volume or unbounded collections (e.g., customers, bookings, invoices, logs), default to server-side pagination, indexed search fields, and O(1) point-lookup uniqueness checks instead of loading full collections into memory; keep any typed pagination `Query<T>` internal to the module (never export it via `index.*`).
    - Design the module's **abstract interfaces (inside their owning files, e.g. `<module>_repository.*`) and curated `index.dart` / `index.ts` public exports first** before planning internal folders, collapse trivial 1-call `use_case` / provider wrappers into the deep repository/module (`deep_modules.md` §3), plan **boundary tests** over brittle internal mocks, and verify paths/widget tiers against `.agents/rules/`.
 
 ### Step 2 — Sequence Across Features in Create-Before-Read Order

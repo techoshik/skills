@@ -64,6 +64,8 @@ Check whether `lifecycle/01-discover.md` already exists with content:
      - *Day-2 Operations:* How will users edit, duplicate, archive, or undo this later?
      - *Other Roles & Devices:* Who else touches this (viewer vs. editor vs. admin, mobile vs. desktop)?
      - *Existing Data & Migration:* What happens to records that already exist before this ships?
+     - *Cardinality & Lookup Keys:* When a record has a unique or identifying field (e.g., phone, email, code), check both directions: can multiple records share one key, and can one record have multiple keys (with one marked primary)?
+     - *Scale & Growth:* Check whether a list will stay bounded (dozens/hundreds, e.g., staff or services) or grow unboundedly over time (thousands of walk-ins, bookings, or invoices), so downstream architecture plans for pagination and fast lookups.
      - *Auto-Defaults & Environment:* If a setting is auto-detected (e.g. currency, locale, timezone) or relies on web media/permissions, how do users override or recover if it is wrong?
      - *Simpler Workflows:* Is there a cleaner UX pattern (smart defaults, live preview, two-stage split) that achieves the same goal with less friction?
 
