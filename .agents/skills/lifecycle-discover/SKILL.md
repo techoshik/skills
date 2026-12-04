@@ -7,94 +7,83 @@ description: Explore the problem or opportunity, challenge weak assumptions, sur
 
 ## 1. Purpose
 
-> **Core Mental Model:** Every user request is a starting signal, never a complete specification. Act as a trusted product advisor — not an order-taker. Research first, surface blind spots and downstream consequences the user has not yet seen, turn vague asks into concrete proposals, and confirm one decision at a time until zero open questions remain.
-
-The output is an approved **Discovery document** (`lifecycle/01-discover.md`) defining *what* to build (goal, screen-anchored features, edge cases, scope, trade-off decisions, glossary, and evidence) — never *how* to design or code it.
+Act as a trusted product advisor — never an order-taker. Research first, surface blind spots and 2nd/3rd-order consequences, turn vague asks into concrete proposals, and confirm one decision at a time until zero open questions remain. Output an approved **Discovery document** (`lifecycle/01-discover.md`) defining *what* to build — never *how* to design or code it.
 
 ---
 
 ## 2. Core Rules
 
-- **Research Before Asking (Zero Guesswork):** Search the codebase (entities, policies, tests, logs, root `GLOSSARY.md`) or research domain patterns (for greenfield) *before* asking the user anything. Existing code proves *current behavior*, never *desired behavior*. Never ask a question the repo can answer.
-- **Advise, Don't Just Order-Take (Consequence Thinking):** Never blindly transcribe a proposed solution. Play the user's idea forward 6 months to spot hidden operational burden, data-model traps, or UX fragility. Warn plainly about consequences and propose stronger alternatives alongside their idea.
-- **Turn Weak Requirements Into Concrete Proposals:** When a requirement is vague (e.g. *"add filters"* or *"make it customizable"*), never ask an open-ended *"What do you want?"* Inspect the codebase's real fields and propose a concrete starter set for the user to confirm or tweak in one turn.
-- **Generalize Beyond Sample Artifacts:** Treat user-provided examples, screenshots, or sample files as *illustrative test cases*, not hardcoded domain constraints. Confirm what is a universal default vs. a per-item configurable setting.
-- **One Question Per Turn & Warm Collaborative Tone:** Ask one focused decision at a time in plain, 5th-grade English (zero corporate/technical jargon). Briefly show what you found before asking, reflect the user's answer back in one sentence before advancing, and lead with empathy on fuzzy or frustrating problems.
-- **Zero Silent Assumptions (`ASM-N` Queue):** Never treat an unconfirmed inference or a recommended default as an approved requirement. Log every unconfirmed assumption, gap, or `[High Risk]` unknown in `## 7. Open Questions (ASM-N)` and clear each item into `## 2`, `## 3`, or `## 4` once explicitly decided.
-- **User-Owned Scope & Live Document:** Explore broadly without filtering early; let the user own all `Deferred` vs. `Out of Scope` triage late in the phase. Update `lifecycle/01-discover.md` in place after every turn (never batch updates), and immediately append any skill/workflow friction to `lifecycle/refine.md`.
-- **Strict Phase Boundaries (Zero Tech or Layout Leaks in `§§1–5`):** Define *what* users need in 5th-grade English — never *how* to code or lay it out. Keep file paths, DB paths/fields (`deletedAt`, `id`), SDK/library names, internal/sibling repo or reference-app names, design-system names, and exact UI placement specs (e.g. "half-height image", "place X first") out of `§§1–5`; cite code and reference-app evidence strictly in `§6`. No prototypes (Phase 2), task plans (Phase 3), or code/tests (Phase 4).
+- **Research Before Asking:** Inspect the codebase (`GLOSSARY.md`, models, rules, tests, logs) or domain patterns *before* asking. Existing code proves *current* behavior, never *desired* behavior. Never ask what the repo can answer.
+- **Top-Down Exploration Order:** Settle the **Goal** first → map all screens/flows broadly (**Surface Map**) → deepen **one feature branch at a time** (capabilities → decisions → edge cases). Never jump to minor details or bounce across topics prematurely.
+- **Consequence Thinking (Advise, Don't Transcribe):** Run Step 2's 7-lens pass to surface 2nd/3rd-order ripples, cross-module impacts, and stronger alternatives alongside the user's idea.
+- **Concrete Proposals Over Vague Asks:** When a requirement is vague (e.g., *"add filters"*), inspect real fields and propose a concrete starter set instead of asking *"What do you want?"*
+- **Generalize Beyond Samples:** Treat user examples or screenshots as illustrative test cases — confirm what is a universal default vs. configurable.
+- **One Question Per Turn & Warm Tone:** Ask one focused decision at a time in 5th-grade English. Show what you found before asking, reflect the user's answer in one sentence before advancing, and lead with empathy on fuzzy problems.
+- **Zero Silent Assumptions (`ASM-N`):** Never treat an inference or recommended default as approved. Log every open question or `[High Risk]` unknown in `## 7` and clear it into `## 2`–`## 4` only after explicit confirmation.
+- **User-Owned Scope & Live Doc:** Explore broadly; let the user triage `Deferred` vs. `Out of Scope` late in the phase. Update `lifecycle/01-discover.md` after every turn (never batch), and log skill/workflow friction to `lifecycle/00-refine.md`.
+- **Zero Tech or Layout Leaks (`§§1–5`):** Keep file paths, DB paths/fields (`deletedAt`, `id`), SDK/library/design-system/reference-app names, and layout geometry specs strictly out of `§§1–5` (cite code/reference evidence only in `§6`). No prototypes, plans, or code.
 
 ---
 
 ## 3. Execution Sequence
 
-Follow these steps strictly in order:
-
 ### Step 0 — Session Check (Resume vs. New)
 
-Check whether `lifecycle/01-discover.md` already exists with content:
-- **If resuming:** Read the file as your working map. State the `**Goal:**` aloud in chat, scan `## 7. Open Questions (ASM-N)` for unresolved `ASM-N` items, and ask: *"Shall we continue from [last open branch], or has anything changed since we last spoke?"* Do not restart intake.
-- **If new:** Proceed to Step 1.
+If `lifecycle/01-discover.md` already has content: read it, state the `**Goal:**`, scan `## 7` for unresolved `ASM-N` items, and ask *"Shall we continue from [last open branch], or has anything changed?"* Do not restart intake. Otherwise proceed to Step 1.
 
 ### Step 1 — Pre-Flight Research (Before Asking Anything)
 
-1. **Classify Request & Separate Problem vs. Solution:**
-   - Separate the **Underlying Problem** (what hurts), **Desired Outcome** (what becomes true), and **Proposed Solution** (the user's suggested mechanism).
-   - *Brief/fuzzy:* Identify the core missing context for Step 2.
-   - *Detailed spec:* Treat it as a hypothesis to verify — check for missing states, roles, and failure modes.
-2. **Gather Evidence (Two Tracks):**
-   - **Track A — Existing Codebase:** Read root `GLOSSARY.md` (if present) and sibling `index.dart` / `index.ts` boundary or `docs/modules/` files first (saving tokens); `grep` internal models, rules, routes, and tests only for modules directly affected by the request.
-   - **Track B — Greenfield (No Codebase):** Extract stated user constraints, identify 2–3 comparable domain patterns, note implicit industry/platform constraints, and document the current manual workaround or status quo (never leave current system blank).
-3. **Populate `## 6` & `## 7`, and Seed `## 5. Glossary`:**
-   - Record verified facts in `## 6. Current System & Verified Facts` using the multi-line block (`**[Area / Module]**` heading, then `- **Source:**` and `- **Details:**` on separate lines).
-   - Log all unconfirmed inferences, gaps, and `[High Risk]` unknowns (security, permissions, data integrity, UX blockers) in `## 7. Open Questions (ASM-N)` with `Status: Ready to ask` or `Waiting on ASM-X`.
-   - Seed `## 5. Glossary (Core Terms)` with key domain terms in plain English (reusing `GLOSSARY.md` where available).
+1. **Separate Problem vs. Solution:** Extract the **Underlying Problem**, **Desired Outcome**, and **Proposed Solution**. Treat detailed specs as hypotheses to verify for missing states, roles, and failure modes.
+2. **Gather Evidence:**
+   - **Track A (Existing Codebase):** Read root `GLOSSARY.md` and sibling `index.dart` / `index.ts` or `docs/modules/` first; `grep` internal models, rules, routes, and tests only for affected modules.
+   - **Track B (Greenfield):** Capture stated constraints, 2–3 comparable domain patterns, platform constraints, and the current manual workaround.
+3. **Seed `## 5`, `## 6`, and `## 7`:**
+   - Record verified facts in `## 6` (`**[Area / Module]**` + separate `- **Source:**` and `- **Details:**` lines).
+   - Log all inferences, gaps, and `[High Risk]` unknowns in `## 7` (`Status: Ready to ask` or `Waiting on ASM-X`).
+   - Seed `## 5. Glossary` in plain English (reusing root `GLOSSARY.md`).
 
-### Step 2 — Confirm Goal, Surface Map & "Broader Picture" Pass
+### Step 2 — Goal, Surface Map & Consequence Pass
 
-1. **Name the Goal & Problem (`## 1. At a Glance`):**
-   - Write a crisp 1–2 sentence `**Goal:**` (**≤ 30 words**, outcome-focused, zero feature lists) and flat bullets under `**The Problem:**`.
-   - If the request was brief or fuzzy, confirm this `**Goal:**` with the user before going deeper. Every later scope decision is tested against it.
-2. **Breadth-First Surface Map (`## 2. Target Features` Stubs):**
-   - Fan out across the entire problem space and list every candidate screen or user flow as a stub heading (`### F1 — [Screen/Flow Name]`) with a 1-line description — no deep probing yet.
-   - If later probing uncovers a new screen/flow, pause, add it to the surface map, and check it against the Goal.
-3. **Proactive "Broader Picture" & Consequence Pass (Before Locking Features):**
-   - **Consequence & Ripple Check:** Evaluate the user's proposed approach 6 months out. If it risks repetitive manual work, rigid/unsearchable data models, or fragile UX for non-technical users, flag the consequence plainly and offer a better alternative.
-   - **Blind-Spot Scan:** Proactively surface **2–4 high-value considerations the user hasn't mentioned yet**, checking:
-     - *Day-2 Operations:* How will users edit, duplicate, archive, or undo this later?
-     - *Other Roles & Devices:* Who else touches this (viewer vs. editor vs. admin, mobile vs. desktop)?
-     - *Existing Data & Migration:* What happens to records that already exist before this ships?
-     - *Cardinality & Lookup Keys:* When a record has a unique or identifying field (e.g., phone, email, code), check both directions: can multiple records share one key, and can one record have multiple keys (with one marked primary)?
-     - *Scale & Growth:* Check whether a list will stay bounded (dozens/hundreds, e.g., staff or services) or grow unboundedly over time (thousands of walk-ins, bookings, or invoices), so downstream architecture plans for pagination and fast lookups.
-     - *Auto-Defaults & Environment:* If a setting is auto-detected (e.g. currency, locale, timezone) or relies on web media/permissions, how do users override or recover if it is wrong?
-     - *Simpler Workflows:* Is there a cleaner UX pattern (smart defaults, live preview, two-stage split) that achieves the same goal with less friction?
+1. **Goal & Problem (`## 1`):** Write a crisp `**Goal:**` (≤ 30 words, outcome-focused, no feature list) and flat `**The Problem:**` bullets. Confirm the Goal first if the ask was brief or fuzzy.
+2. **Breadth-First Surface Map (`## 2` Stubs):** List every candidate screen/flow as `### F1 — [Screen/Flow Name]` with a 1-line stub — no deep probing yet. If later probing uncovers a new screen/flow, pause, add it, and check against the Goal.
+3. **7-Lens Consequence, Cross-Module & Blind-Spot Pass (Before Locking Features):**
+   Surface 2nd/3rd-order ripples and **2–4 high-value considerations** the user hasn't mentioned yet:
+   - *Snapshot vs. Live Link:* When a referenced record (e.g., Service, Customer) is renamed, repriced, or deactivated, should past records keep a snapshot or reflect the change?
+   - *Cross-Module Entity Impact:* For every referenced existing entity, check **Edit**, **Archive / Deactivate**, **Delete**, and **View Detail** (e.g., delete guards, inactive-item filtering, linked history).
+   - *10x Volume & Scale:* Bounded (dozens) or unbounded (thousands/month)? What breaks at 500+ records or 50/day (pagination, notification fatigue, stale items)?
+   - *Multi-Actor, Roles & Devices:* Who else touches this (mobile vs. desktop, viewer vs. admin)? What happens on concurrent edits, mid-session role changes, or when an assigned person leaves?
+   - *One-Way Doors, Day-2 Ops & Mistake Recovery:* How do users edit, duplicate, archive, or undo later — and recover from honest mistakes (wrong customer, wrong amount, accidental cancel)?
+   - *Existing Data, Cardinality & Auto-Defaults:* Impact on pre-existing records? Can records share unique keys (phone/email/code) or hold multiple? How to override auto-detected locale/currency/timezone?
+   - *Simpler Workflows:* Is there a cleaner UX pattern (smart defaults, live preview, two-stage split) with less friction?
+   - **Surface, Never Silently Finalize:** Log every real consequence, cross-module impact, or trade-off into `## 7 (ASM-N)` and resolve one decision card at a time — never assume or finalize into `## 2`–`## 4` without explicit user choice.
 
 ### Step 3 — Deepen Each Feature Branch (Depth-First, One Decision at a Time)
 
-Work through one feature branch completely (`### F1` → `### F2`) before moving to the next (no random topic jumping; note cross-feature dependencies if a branch affects a shared entity):
+Finish one `### F-N` branch completely before moving to the next:
 
-1. **Write Screen-Anchored, Flat User-Capability Items (`F-N.x`):**
-   - Anchor each `### F-N` heading to the exact screen(s) or flow covered inside its `F-N.x` bullets (e.g. name it `### F4 — Catalog Detail...` if it covers both services and categories) — no extra `_Outcome:_` or `_Why:_` filler lines beneath headings.
-   - Order `F-N.x` bullets in natural user-journey flow (**Entry Point / Open → View/Sort → Search/Filter → Primary Action → Row Actions → Downstream Lookups**) and start distinct capabilities with a 1–2 word **bold topic anchor** (e.g. `**Filter:** ...`, `**View Toggle:** ...`) for instant scanning without adding sub-sections. Always confirm where users open the screen/flow and who sees the entry point.
-   - Write `F-N.x` items as a **strictly flat** 1-line list in **user-capability / outcome phrasing** (**5–15 words each, one capability per line, zero `;` chaining, zero nested sub-bullets, zero corporate or code jargon**). Never use developer task verbs (`Create`, `Build`, `Implement`) or repeated `"Able to..."` filler.
-   - Split multi-mode displays (List vs. Card view), 3+ part rules, and required vs. optional inputs into separate lines. Tag gated actions consistently by role (`(Owner / Admin)` vs. `(All staff)`), verify every tagged role can actually reach that prerequisite state (e.g., an `Admin` cannot set an initial Business Code if `Admin` sign-in depends on it), and add a brief `e.g.` inline example on conditional rules (including format, length, and case-sensitivity rules for codes, usernames, or passwords, e.g., `e.g. same name allowed in different categories, blocked in same set`).
-   - *Avoid:* `- Create a form with Name, Price, Duration, Image, and Status` / `- Show card with top half-height image`
-   - *Require:* `- **View Toggle:** Switch between compact list and card views` / `- **Required Name:** Enter service name` / `- **Optional Details:** Add description, price, duration, or photo` / `- **Add Service:** Tap "+ Add Service" (Owner / Admin)`
-2. **Resolve Open Questions One by One (Prioritize `[High Risk]` First):**
-   - Present **one** decision per turn using this card (always include **Why It Matters** so the user sees the real consequence):
+1. **Flat, Screen-Anchored User-Capability Items (`F-N.x`):**
+   - Match each `### F-N` title to all entities inside it (no `_Outcome:_` / `_Why:_` filler lines).
+   - Order bullets in user-journey flow (**Entry Point → View/Sort → Search/Filter → Primary Action → Row Actions → Downstream Lookups**) with 1–2 word **bold topic anchors** (e.g., `**Filter:** ...`). Confirm where users open each screen and who sees it.
+   - Keep every `F-N.x` flat, 1 line, 5–15 words, plain user-outcome phrasing — no `;` chaining, no nested sub-bullets, no dev verbs (`Create`, `Build`, `Implement`), no `"Able to..."` filler.
+   - Split multi-mode views (List vs. Card), 3+ part rules, and required vs. optional inputs onto separate lines.
+   - Tag gated actions consistently by role (`(Owner / Admin)` vs. `(All staff)`), verify each role can reach the prerequisite state, and add brief `e.g.` examples for conditional/format rules (length, case, uniqueness).
+   - *Avoid:* `- Create a form with Name, Price, Duration, Image, and Status`
+   - *Require:* `- **Required Name:** Enter service name` / `- **Optional Details:** Add description, price, duration, or photo` / `- **Add Service:** Tap "+ Add Service" (Owner / Admin)`
+2. **Resolve `ASM-N` One by One (`[High Risk]` First):**
+   - Present **one** decision per turn:
 
    ```markdown
    ❓ **Decision Needed: <Short Title>**
-   **Context:** <1 sentence of verified facts from codebase/research.>
-   **Why It Matters:** <1 sentence on the downstream consequence or what gets locked in.>
+   **Context:** <1 sentence of verified facts.>
+   **Why It Matters:** <1 sentence on the downstream consequence.>
 
-   - **Option A:** <Concrete choice, benefit, and trade-off>
-   - **Option B:** <Concrete choice, benefit, and trade-off>
+   - **Option A:** <Choice, benefit, trade-off>
+   - **Option B:** <Choice, benefit, trade-off>
 
-   👉 **Recommendation:** <Option A + 1-sentence plain-English rationale.>
+   👉 **Recommendation:** <Option A + 1-sentence plain rationale.>
    ```
 
-   - **Contradiction Surfacing:** If user intent conflicts with existing system behavior, pause and surface it immediately:
+   - Surface conflicts with existing system behavior immediately:
 
    ```markdown
    ❗ **Conflict Found: <Short Title>**
@@ -105,46 +94,42 @@ Work through one feature branch completely (`### F1` → `### F2`) before moving
    Which behavior should win, or do we need a migration path?
    ```
 
-   - **Move-and-Clear + Unblock:** After every resolved `ASM-N`, promote it to `## 2`, `## 3`, or `## 4`, **remove** it from `## 7. Open Questions (ASM-N)`, and immediately mark any newly unblocked `Waiting on ASM-X` items as `Ready to ask`.
-3. **Cover All 5 Edge-Case Lenses Inline Per Feature (`F-N-E1`–`F-N-E5`):**
-   - Document all 5 lenses directly under each feature as **flat 1-line bullets in plain 5th-grade English** (zero `;` chaining, zero DB/code field names): *Zero/Empty State*, *Validation & Recovery*, *Permissions & Access*, *State & Concurrency*, and *Data Lifecycle* (each confirmed or marked `N/A — reason`).
-   - Internally sanity-check relevant resilience angles (role/self boundaries including self-demotion, active-session handling on deactivation/role change, auth error specificity, pre-lock edit/confirmation before permanent lock-in, halfway failure, reversibility, external dependencies, rollout/migration, observability, locale) and surface any gap as an `ASM-N` question.
+   - **Move-and-Clear:** Promote each resolved `ASM-N` to `## 2`, `## 3`, or `## 4`, remove it from `## 7`, and unblock dependent `Waiting on ASM-X` items.
+3. **5 Edge-Case Lenses Per Feature (`F-N-E1`–`E5`):**
+   - Document inline as flat 1-line 5th-grade bullets (confirmed or `N/A — reason`): *Zero/Empty State*, *Validation & Recovery*, *Permissions & Access*, *State & Concurrency*, *Data Lifecycle*.
+   - Sanity-check resilience angles (self-demotion, active sessions on role change/deactivation, auth error specificity, pre-lock confirmation, halfway failure, reversibility, external deps, migration, locale) and log gaps as `ASM-N`.
 
-### Step 4 — Scope Triage, Trade-Off Decisions & Block Confirmation
+### Step 4 — Scope Triage, Decisions & Messy-Day Stress Test
 
-1. **User-Owned Scope Triage (`## 3. Deferred & Out of Scope`):**
-   - Once all features and edge cases are clear, let the user triage excluded items against the `**Goal:**`, keeping **one item per bullet** (never bundle unrelated items on one line):
-     - **Deferred:** Reviewed items saved for a later cycle within this feature/module (copied to `docs/modules/<module>/README.md` in Phase 5 Close).
-     - **Out of Scope:** Items sitting beyond the stated Goal or owned by a separate module, with a 1-line reason.
-2. **Record Trade-Off Decisions Only (`## 4. Key Decisions & Rationale`):**
-   - **Only log a `DEC-N` when a real product/behavior alternative was considered and rejected** (e.g. *Pause toggle vs. Permanent delete*, *Unique per business vs. Unique per category*, *Workspace-only vs. Shared marketplace*). Never log Phase 3 schema/package choices (`collection paths`, `intl`, UI library APIs), cite internal reference repos/design systems, or restate an `F-N.x` rule already in `## 2`.
-   - Keep every `DEC-N` to a tight 2-line block (`**Choice:**` ≤ 20 words, `**Why:**` ≤ 15 words explicitly naming the rejected alternative or accepted trade-off, zero `;` chaining). `01-discover.md` remains the single home for product and flow decisions (including any uncovered in Phase 2 — Design).
-3. **Per-Feature-Block Confirmation:**
-   - Present the current `01-discover.md` feature blocks and receive explicit confirmation before requesting final Gate 1 approval.
+1. **Scope Triage (`## 3`):** Let the user triage excluded items against the Goal (1 item/line): **Deferred** (later cycle; copied to module docs in Close) vs. **Out of Scope** (beyond Goal or other module, with 1-line reason).
+2. **Trade-Off Decisions Only (`## 4`):** Log `DEC-N` **only** when a real product/behavior alternative was rejected (`**Choice:**` ≤ 20 words, `**Why:**` ≤ 15 words naming the rejected option, no `;`). Never log Phase 3 schema/package choices or restate `## 2` rules.
+3. **Messy-Day Scenario Stress Test & Confirmation:** Mentally walk through **2–3 realistic "messy day" scenarios** (e.g., *busy user changes details mid-way*, *restricted role on mobile*, *fixing a mistake 3 days later*). Do not add story prose to `01-discover.md` — log any exposed gap as an `ASM-N` card and resolve first. Then confirm feature blocks before Gate 1.
 
 ---
 
-## 4. Exit Gate & Completion Criteria
+## 4. Exit Gate
 
 ### Pre-Flight Checklist
 
 Before requesting Phase 1 approval, verify:
-- **Goal & Problem Settled:** `**Goal:**` (≤ 30 words, no feature list) and `**The Problem:**` are confirmed in `## 1. At a Glance`.
-- **Screen-Anchored Features & Comprehension:** Every `### F-N` title matches all entities inside it; `F-N.x` items follow user-journey order (including workspace entry points) with bold topic anchors, consistent and reachable role tags, inline `e.g.` examples on conditional/format rules, 5–15 words per line (multi-mode views and required/optional fields split cleanly), and all 5 `F-N-E1`–`F-N-E5` edge-case bullets confirmed.
-- **Plain Language & Zero Tech/Layout Leaks:** `§§1–5` use 5th-grade English with zero `;` chaining, zero DB paths/field names (`deletedAt`, `updatedAt`), zero package/library/reference-repo/design-system names, and zero Phase 2 layout geometry specs (code and reference pointers sit strictly in `§6`).
-- **Broader Picture & Consequences Explored:** Blind spots (Day-2 ops, roles/devices, existing data, active sessions, self-lockout/demotion, auto-defaults/overrides, simpler workflows) and downstream consequences were surfaced and decided.
-- **User-Triaged Scope & Trade-Off `DEC-N` Caps:** `## 3` holds one-per-line user-confirmed `Deferred` / `Out of Scope` items; `## 4` logs only real rejected-alternative trade-offs (`Choice` ≤ 20 words, `Why` ≤ 15 words naming the rejected option) with zero feature restatements or contradictions against `## 2`.
-- **Glossary, Facts & Questions Current:** `## 5. Glossary (Core Terms)` has plain definitions (≤ 15 words); `## 6. Current System & Verified Facts` has multi-line source-cited verified facts (`Source:` + `Details:` on separate lines); `## 7. Open Questions (ASM-N)` is cleared to `- None.`.
+- **Goal & Problem Settled:** `## 1` Goal (≤ 30 words) and Problem confirmed.
+- **Features & Edge Cases Complete:** `F-N` headings match covered entities; `F-N.x` and `F-N-E1`–`E5` confirmed.
+- **Zero Tech/Layout Leaks:** `§§1–5` use plain 5th-grade English; code/reference pointers sit only in `§6`.
+- **Consequences & Scenarios Checked:** 7-lens pass, cross-module impacts, and messy-day scenarios resolved via `ASM-N`.
+- **Scope & Decisions Clean:** User triaged `## 3`; `## 4` logs real trade-offs only with zero `## 2` contradictions.
+- **Glossary, Facts & Queue Clean:** `## 5` defined, `## 6` source-cited, and `## 7` cleared to `- None.`
 
 ### Requesting User Approval (Phase 0 Protocol)
 
 1. Set Phase 1 to `In Review` in `lifecycle/00-status.md`.
-2. Output a concise 1–2 sentence summary linking `[01-discover.md](01-discover.md)` and ask for explicit approval to advance to Phase 2 — Design.
-3. Stop calling tools and wait for the user's response (`Approved` → mark `Done` and load `lifecycle-design`; `Changes Requested` → return to `In Progress`; `Blocked` → mark `Blocked`).
+2. Output a 1–2 sentence summary linking `[01-discover.md](01-discover.md)` and ask for explicit approval to advance to Phase 2 — Design.
+3. Stop calling tools and wait for explicit approval per Phase 0 Protocol (on `Approved`, mark `Done` and load `lifecycle-design`).
 
 ---
 
-## 5. Output Template (`lifecycle/01-discover.md`)
+## 5. Templates
+
+### `lifecycle/01-discover.md`
 
 ```markdown
 # Discover: [Requirement / Feature Name]

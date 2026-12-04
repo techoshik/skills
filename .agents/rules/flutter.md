@@ -32,6 +32,9 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
   - Subscriptions/timers: `useEffect(...)` returning a cleanup cancel callback.
   - Scroll/tab: `useScrollController()`, `useTabController(...)`.
   Hooks automatically dispose resources on unmount, eliminating memory leaks.
+- **Canonical Member & `build()` Ordering:** Keep every widget and class in a consistent order so hooks never run conditionally and files read predictably:
+  - *Class members:* constructors & static `show(...)` → `final` fields → public getters/methods → `build(...)` → private helpers.
+  - *`build(...)` body:* theme lookups → `ref.watch` / `ref.listen` → `use*` hooks → derived values & handlers → early returns → main widget tree. All `ref.watch`, `ref.listen`, and `use*` calls MUST execute unconditionally before any early return.
 
 ## 4. 4-Tier Placement & File-Size Thresholds
 - **File-Size Thresholds (single definition — every lifecycle skill and template refers here):**
@@ -39,7 +42,7 @@ Application clients MUST interact directly with Firestore and Firebase Storage v
   - *Hard limit — 1000 lines:* A handwritten file MUST NOT exceed this. If a task would cross it, split first, or record a user-approved exception in `lifecycle/01-discover.md` (under `## 4. Key Decisions & Rationale`).
   - Generated files (`*.g.dart`, `*.freezed.dart`) are exempt.
 - **4-Tier Placement Rule:**
-  - *Tier 1 (Same File — Default):* Feature child widgets MUST be private classes (`class _SectionCard extends StatelessWidget`) in the same feature file to preserve locality of reference.
+  - *Tier 1 (Same File — Default):* Always decompose distinct UI responsibilities on a feature screen (e.g. filter bar, list/board, column header, empty state, item card) into focused single-responsibility private widget classes (`class _SectionCard extends StatelessWidget`) in the same feature file by default — even when unshared — rather than rendering them inline in one monolithic `build()`.
   - *Tier 2 (Feature Sub-Widgets):* Extract to `features/<feature>/widgets/<widget>.dart` ONLY if independently complex (>200 lines) and the main file exceeds ~900 lines. Do not create `widgets/` by default.
   - *Tier 3 (Module-Shared):* Reused across 2+ features in the same module -> `modules/<module>/widgets/`.
   - *Tier 4 (Universal):* Reused across multiple modules -> `core/widgets/` or design system.

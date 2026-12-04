@@ -7,150 +7,102 @@ description: Verify complete outcomes, audit code quality, assess improvement op
 
 ## 1. Purpose
 
-> **Core Mental Model:** Verify the whole picture against `01-discover.md`. Clean up orphans. Document verified truth. Hand over a ready-to-paste PR summary.
-
-Independently verify the complete integrated implementation against its original Goal and `F-N` features, audit code hygiene and security seams, assess improvements (change only with approval), synchronize permanent documentation, review 100% of `lifecycle/refine.md`, and execute the user's cleanup choice for `lifecycle/`.
+Independently verify the complete integrated implementation against `lifecycle/01-discover.md`, audit seams and hygiene, sync permanent docs and `lifecycle/00-refine.md`, and hand over a ready-to-paste PR summary in `lifecycle/05-close.md`.
 
 ---
 
 ## 2. Core Rules
 
-- **Verify Integrated Outcomes With Real Evidence (Not Checklists):** Phase 4 verified individual tasks; Phase 5 verifies the complete system against the Goal and exact `F-N` features in `lifecycle/01-discover.md` using actual code, analyzer, and test runs. Report every check honestly as `Passed`, `Failed`, or `Not Run` (distinguishing pre-existing baseline failures from new regressions).
-- **Orphan Hunter, Anchor & Upstream Sync Audit:** Grep for lingering exports, dead routes, dangling imports, stale test mocks, temporary seed loaders, or debug logs after any rename/delete. Confirm `00-status.md` task titles/anchors match `03-plan.md`, and verify any mid-build UX/field-order tweaks were synced into `01-discover.md` and `02-design.md`.
-- **Improve Proactively, Never Change Without Approval:** Identify deduplication, modernization, or quality improvements across touched files and present recommendations with trade-offs in chat, but never implement any extra change — even minor — without explicit user approval. Never edit shared cross-module infrastructure without permission.
-- **Narrow Mechanical Fixes vs. Returning to Build:** Trivial typos or unused imports on touched files may be fixed in-place and re-verified; any behavioral, architectural, data-integrity, or security defect must return to Phase 4 — Build as a formal task.
-- **Document Verified Truth Only:** Permanent docs in `docs/modules/` and root `GLOSSARY.md` must reflect the final verified implementation — never temporary plans or abandoned ideas. Copy `**Deferred:**` items from `01-discover.md` and any user-deferred feature improvements (`Imp-N` in `05-close.md`) into the module's permanent backlog doc.
-- **100% Friction Log Accountability & Status Sync:** Sync each `Entry #`'s `Status` in `lifecycle/refine.md` (marking resolved/cleaned-up items `Applied` or `Verified` so open vs. closed work stays accurate) and account for 100% of entries under `## 4. Friction Log Review`. Classify managed `.agents/rules/*.md` gaps strictly as `Framework-wide` (never `Project-local`).
-- **Preserve `lifecycle/` Until Explicit User Choice:** Never delete or move `lifecycle/` without the user's explicit choice (`Delete`, `Archive`, or `Keep`) at the Artifact Cleanup Gate. Never implement ad-hoc feature or scope expansion in Phase 5 — if a new behavioral/scope change arises, run the Change-Discovery Gate to surface gaps and consequences, then either route it back to Build/Discover or record the finalized idea in permanent backlog.
+- **Real Evidence Over Checklists:** Verify the whole system against the Goal and exact `F-N` features in `01-discover.md` using actual code, analyzer, and test runs. Report every check honestly as `Passed`, `Failed`, or `Not Run` (separating pre-existing failures from regressions).
+- **Orphan, Anchor & Upstream Sync Audit:** Grep for orphaned exports, dead routes, dangling imports, stale test mocks, temporary seeders, and debug logs. Confirm `00-status.md` task titles/anchors match `03-plan.md` and mid-build UX tweaks are synced to `01-discover.md` / `02-design.md`.
+- **Recommend Proactively, Never Edit Unapproved:** Present deduplication or quality improvements on touched files in chat with trade-offs, but never implement any extra change without explicit approval. Never touch shared cross-module files without permission.
+- **Mechanical Fixes vs. Returning to Build:** Fix trivial typos or unused imports on touched files in-place and re-verify; route any behavioral, architectural, data-integrity, or security defect back to Phase 4 — Build.
+- **Verified Truth Only in Permanent Docs:** Update `docs/modules/` and root `GLOSSARY.md` strictly with verified final behavior. Copy `**Deferred:**` items from `01-discover.md` and user-deferred Step 2 improvements into the module's permanent backlog doc.
+- **Friction Log Status Sync (`lifecycle/00-refine.md`):** Review 100% of entries, update resolved statuses (`Applied` / `Verified`), and classify managed `.agents/rules/*.md` gaps strictly as `Framework-wide` (never `Project-local`). Never duplicate `00-refine.md` entries into `05-close.md`.
+- **Preserve `lifecycle/` Until Authorized:** Never delete or move `lifecycle/` without explicit user choice (`Delete`, `Archive`, or `Keep`). No ad-hoc scope expansion in Close — run Change-Discovery Gate (`lifecycle` §2) and route back to Build/Discover or permanent backlog.
 
 ---
 
 ## 3. Execution Sequence
 
-### 3.1 Step 1 — Verify Integrated Outcomes & Technical Code Audit
+### 3.1 Step 1 — Integrated Verification & Technical Audit
 
-1. **Verify Intended Outcomes & Exact `F-N` Traceability:**
-   - Trace each Target Feature from `lifecycle/01-discover.md` into the implementation and automated tests using its exact `F-N` IDs — never invent new prefix schemes during Close.
-   - Verify the core Goal and critical user journeys (including empty, validation, permission, concurrency, and failure paths) work end-to-end.
-2. **Audit Seams, Security & Orphans:**
-   - Check routes, navigation, state contracts, and authorization checks at the enforcement boundary (not merely hiding UI).
-   - **Deep Module & Index Boundary Audit:** Verify `index.dart` / `index.ts` uses selective named exports with docstrings to expose only public-facing classes, interfaces, and functions (so external callers and agents consume the module without reading internal files), hides concrete repositories/raw constants/cache mutators, zero shallow pass-through `use_case` wrappers exist (`deep_modules.md` §§1, 3), and tests target the module boundary.
-   - Run dedicated `grep` searches for orphaned exports, dead routes, dangling imports, stale test mocks, and debug statements (`console.log`, `print`, `debugger`).
-   - Verify `lifecycle/00-status.md` task titles and anchor links match `lifecycle/03-plan.md` headings and final screen/module names, and sync any mid-build UX/field-order changes into `01-discover.md` / `02-design.md`.
-3. **Run Global Verification Suite:**
-   - Run the project linter/analyzer and full relevant test suites, recording exact commands and honest results (`Passed`, `Failed`, `Not Run`) in `lifecycle/05-close.md` under `## 1. At a Glance`.
-   - Fix trivial mechanical typos/unused imports in-place; halt and return to Phase 4 — Build for any behavioral or security defect.
+1. **Verify Goal & Exact `F-N` Traceability:** Trace every `F-N` feature from `01-discover.md` into code and tests using exact `F-N` IDs; verify end-to-end journeys (empty, validation, permissions, concurrency, failure paths).
+2. **Audit Seams, Security, Boundaries & Orphans:**
+   - Verify authorization at enforcement boundaries (not merely hidden UI).
+   - **Deep Module & Index Boundary Audit:** Confirm `index.dart` / `index.ts` uses selective named exports with docstrings exposing only public contracts (hiding concrete repos, raw constants, cache mutators), zero shallow pass-through `use_case` wrappers (`deep_modules.md` §§1, 3), and boundary-focused tests.
+   - `grep` for orphaned exports, dead routes, dangling imports, stale mocks, and debug logs (`console.log`, `print`, `debugger`).
+   - Confirm `00-status.md` titles/anchors match `03-plan.md` and mid-build UX tweaks are synced to `01-discover.md` / `02-design.md`.
+3. **Run Global Verification Suite:** Execute the project linter/analyzer and relevant test suites; record exact commands and honest results (`Passed` / `Failed` / `Not Run`) under `### Verification` in `05-close.md`. Fix trivial typos/unused imports in-place; halt and return to Phase 4 for any behavioral or security defect.
 
-### 3.2 Step 2 — Improvement Assessment & Smart Deduplication
+### 3.2 Step 2 — Improvement Assessment
 
-1. **Identify Opportunities:** Search touched files for intra-module duplication or modernization opportunities (never touch shared cross-module files without permission).
-2. **Recommend Without Editing:** Record every opportunity in `lifecycle/05-close.md` under `## 3. Quality & Audit Evidence` (Assessed Improvements) and present worthwhile items in chat with **Location**, **Proposed Change**, and **Recommendation** (implement now via Phase 4, plan follow-up, or defer). Wait for explicit approval before implementing; record declined/deferred choices in `05-close.md`.
+1. **Scan Touched Files:** Identify intra-module duplication or modernization opportunities (never touch shared cross-module files without permission).
+2. **Recommend in Chat Only:** Present worthwhile items with **Location**, **Proposed Change**, and **Recommendation** (implement via Phase 4, plan follow-up, or defer). Wait for explicit approval before implementing; copy user-deferred items into the module's permanent backlog doc.
 
-### 3.3 Step 3 — Permanent Documentation, Friction Review & Handover
+### 3.3 Step 3 — Permanent Docs, Friction Sync & PR Handover
 
-1. **Synchronize Permanent Documentation (`docs/` & `GLOSSARY.md`):**
-   - **Module Doc (`docs/modules/<module>/README.md` or existing `docs/modules/<module>.md`):** Purpose, core models, schemas, feature index, boundaries, and all `**Deferred:**` items copied from `lifecycle/01-discover.md` (`## 3`) plus any user-deferred feature improvements from `05-close.md` (`Imp-N`) under `Deferred (Future Backlog)`.
-   - **Feature Doc (`docs/modules/<module>/feature_<name>.md`, if using split module folders):** Verified primary workflow, alternate/failure paths, Business Rules (`BR-X`), file touchpoints, security constraints, and consequential Decisions (`DEC-X`).
-   - **Root Updates (`README.md` / `GLOSSARY.md`):** Update root `README.md` if setup/commands changed; promote new or updated terms from `## 5. Glossary (Core Terms)` in `lifecycle/01-discover.md` into root `GLOSSARY.md` (creating it from the `§5` template if missing).
-2. **Prepare Copyable PR Summary (`## 2. Pull Request Summary` in `05-close.md`):**
-   - Place directly after `## 1. At a Glance` for instant copy-paste into GitHub/GitLab: PR Title (`feat(<module>): ...`), Outcome Summary, crisp Key Changes & Touchpoints (split by layer/concern, ≤ 20 words per line — never pack 10+ files into one mega-bullet), Verification Evidence, and Known Limitations (if any).
-3. **Review & Sync Upstream Friction (`lifecycle/refine.md`) — 100% Entry Coverage:**
-   - Review every entry in `lifecycle/refine.md` (if empty, explicitly note it was checked and empty) and update stale `Status` fields (`Applied` / `Verified`) for entries already shipped or cleaned up.
-   - Account for **every Entry #** under `## 4. Friction Log Review`: group `One-off` and `Project-specific` entries by Entry # (e.g. `Entries 8–12, 14`), and list every `Framework-wide` entry (including managed `.agents/rules/*.md`, `.agents/skills/*`, and design-system libraries) individually with its Entry # and concrete Preventive Change.
-4. **Execute the Artifact Cleanup Gate (Delete, Archive, or Keep):**
-   - Run read-only `git status` and ask the user to choose for `lifecycle/`: **1. Delete**, **2. Archive** (e.g. `docs/archive/<feature-name>/`), or **3. Keep** *(Default)*.
-   - Stop and wait for explicit authorization; execute only the authorized choice.
+1. **Sync Permanent Docs (`docs/` & `GLOSSARY.md`):**
+   - **Module Doc (`docs/modules/<module>/README.md` or `<module>.md`):** Purpose, models, schemas, feature index, boundaries, and all `Deferred` items from `01-discover.md` + Step 2 under `Deferred (Future Backlog)`.
+   - **Feature Doc (`docs/modules/<module>/feature_<name>.md`, if split):** Verified workflows, alternate/failure paths, Business Rules (`BR-X`), file touchpoints, security constraints, and Decisions (`DEC-X`).
+   - **Root Updates:** Update `README.md` if setup/commands changed; promote terms from `01-discover.md` `## 5` into root `GLOSSARY.md` (create if missing).
+2. **Write Lean PR Summary (`lifecycle/05-close.md`):** Keep `05-close.md` strictly as a ready-to-paste PR Summary: **Pull Request Title** (`feat(<module>): ...` on the next line) and **Pull Request Description** (`Summary`, crisp `Key Changes & Touchpoints` ≤ 20 words/line, `Verification`, and optional `Known Limitations`). No redundant audit logs, friction copies, or cleanup boilerplate.
+3. **Sync `lifecycle/00-refine.md`:** Review every entry, update stale `Status` fields (`Applied` / `Verified`), and confirm managed rule/skill entries are `Framework-wide`.
+4. **Prepare Artifact Cleanup:** Run read-only `git status` before asking the cleanup choice at Gate 5 (`Delete`, `Archive` to `docs/archive/<feature-name>/`, or `Keep` *(Default)*); execute only the authorized choice.
 
 ---
 
-## 4. Exit Gate & Completion Criteria
+## 4. Exit Gate
 
 ### Pre-Flight Checklist
 
 Before requesting final approval, verify:
-- **Outcomes, Seams & Deep Boundaries Verified:** Goal and every exact `F-N` feature verified against real code/tests; Orphan Hunter, `00-status.md` anchor audit, mid-build UX sync, and selective `index.dart` / `index.ts` / anti-shallow audit clean.
-- **Global Checks Documented:** Analyzer/linter and test suites run and honestly recorded (`Passed` / `Failed` / `Not Run`).
-- **Improvements Decided:** All identified opportunities presented and decided by the user, with any deferred feature items (`Imp-N`) synced to permanent module backlog docs.
-- **Permanent Docs & Glossary Synced:** `docs/modules/` updated with `Deferred` backlog items copied; `Glossary (Core Terms)` promoted to root `GLOSSARY.md`.
-- **100% Friction Log Synced & Accounted For:** Stale `Status` fields in `lifecycle/refine.md` updated, every `Entry #` classified accurately (`Framework-wide` for managed rules/skills), and concrete Preventive Changes recorded in `05-close.md`.
-- **PR Summary & Cleanup Ready:** Copyable PR summary prepared in `## 2` of `05-close.md`; user's `lifecycle/` cleanup choice authorized and executed.
+- **Outcomes & Boundaries Verified:** Goal, `F-N` features, orphans, `00-status.md` anchors, and `index.*` boundaries clean.
+- **Global Checks Recorded:** Linter/analyzer and test suites run and recorded honestly in `05-close.md`.
+- **Improvements Decided:** Worthwhile opportunities presented in chat; deferred items added to module backlog docs.
+- **Permanent Docs & Glossary Synced:** `docs/modules/` and root `GLOSSARY.md` reflect verified truth.
+- **Friction & Cleanup Ready:** `lifecycle/00-refine.md` statuses synced; lean PR summary in `05-close.md`; cleanup asked in chat.
 
 ### Requesting User Approval (Phase 0 Protocol)
 
 1. Set Phase 5 to `In Review` in `lifecycle/00-status.md`.
-2. Output a concise 1–2 sentence summary linking `[05-close.md](05-close.md)` and ask the user to choose whether to **Delete**, **Archive**, or **Keep** `lifecycle/`.
-3. Stop calling tools and wait for the user's explicit response (`Approved` → mark Phase 5 `Done`; working tree ready for manual git commit).
+2. Output a 1–2 sentence summary linking `[05-close.md](05-close.md)` and ask the user to choose **Delete**, **Archive**, or **Keep** for `lifecycle/`.
+3. Stop calling tools and wait for explicit approval per Phase 0 Protocol (on `Approved`, mark Phase 5 `Done`; working tree ready for manual Git commit).
 
 ---
 
-## 5. Output Templates
+## 5. Templates
 
-### Recommended Structure for `lifecycle/05-close.md`
+### `lifecycle/05-close.md`
 
 ```markdown
 # Close: [Requirement / Feature Name]
 
-## 1. At a Glance
+## Pull Request Title
 
-**Outcome:**
-✅ All target features verified against code and test evidence.
+`feat(<module>): <concise summary of delivered change>`
 
-**Global Checks:**
-
-| Suite / Command | Result | Notes |
-| :--- | :--- | :--- |
-| `npm test` | `Passed` | 42 passed, 0 failed |
-| `flutter analyze` | `Passed` | 0 issues found |
-
-**Permanent Docs:**
-- Updated [`docs/modules/<module>/README.md`](../docs/modules/<module>/README.md)
-- Updated [`docs/modules/<module>/feature_<name>.md`](../docs/modules/<module>/feature_<name>.md)
-- Updated [`GLOSSARY.md`](../GLOSSARY.md)
-
-## 2. Pull Request Summary
-
-**PR Title:** `feat(<module>): <concise summary of delivered change>`
+## Pull Request Description
 
 ````markdown
 ### Summary
-[1–2 concise paragraphs describing delivered capability]
+[1–2 concise paragraphs describing the delivered capability]
 
 ### Key Changes & Touchpoints
 - `path/to/file1.ext`: [1 short bullet per layer/concern, ≤ 20 words — avoid packing 10+ files into one line]
 - `path/to/file2.ext`: [1-line change description]
 
 ### Verification
-- [Passing automated test suites]
-- [User verification confirmed]
+- `<linter/analyzer command>`: Passed ([notes])
+- `<test command>`: Passed ([X/X tests])
+- User verification confirmed
+
+### Known Limitations *(Optional — omit if none)*
+- [Brief 1-line limitation or follow-up note]
 ````
-
-## 3. Quality & Audit Evidence
-
-**Feature Traceability (`F-N` from `01-discover.md`):**
-- `F1 — [Feature 1 Name]`: [1 short line or compact `F1.x` sub-bullets ≤ 20 words citing verified screens & test files — avoid cramming 6+ paths into one dense line]
-- `F2 — [Feature 2 Name]`: Verified against `[test_file]` and live checks.
-
-**Code Hygiene, Orphans & Links:**
-- 0 orphaned routes/exports, 0 temporary mocks, 0 debug logs; `00-status.md` anchors verified.
-
-**Assessed Improvements:**
-- `[Opportunity 1]`: [Brief note + Decision: Approved (Task 4.x) / Deferred / Declined]
-
-## 4. Friction Log Review
-
-- **One-off / Project-specific:** Entries [list Entry #s] — [1-line summary].
-- **Framework-wide:**
-  - **Entry [N] (`<Target rule/skill>`):** [Concrete preventive rule/skill update].
-
-## 5. Artifact Cleanup Decision
-
-Awaiting user choice for `lifecycle/`:
-1. **Delete** — remove `lifecycle/` (permanent docs already in `docs/`).
-2. **Archive** — move `lifecycle/` to `docs/archive/<feature-name>/`.
-3. **Keep** *(Default)* — keep `lifecycle/` in place.
 ```
 
-### Recommended Structure for `docs/modules/<module>/README.md`
+### `docs/modules/<module>/README.md`
 
 ```markdown
 # Module: <Module Name>
@@ -176,7 +128,7 @@ Awaiting user choice for `lifecycle/`:
 - **Deferred (Future Backlog):** `<Deferred Idea>`: <1-line summary and why deferred>
 ```
 
-### Recommended Structure for `docs/modules/<module>/feature_<name>.md`
+### `docs/modules/<module>/feature_<name>.md`
 
 ```markdown
 # Feature: <Feature Name>
@@ -222,7 +174,7 @@ Awaiting user choice for `lifecycle/`:
 - **Consequences / revisit trigger:** <Risk or condition that would justify revisiting>
 ```
 
-### Recommended Structure for `GLOSSARY.md` (Project Root — Required)
+### `GLOSSARY.md` (Project Root — Required)
 
 ```markdown
 # Domain Glossary
